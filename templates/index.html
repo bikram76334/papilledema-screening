@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papilledema Viewer & Label Corrector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* ===== General ===== */
+        body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .container-fluid { padding-top: 20px; }
+
+        /* ===== Sidebars ===== */
+        .sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        /* ===== Main image container ===== */
+        .main-image-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .main-image-container img {
+            max-width: 100%;
+            max-height: 70vh;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        /* ===== Full‑screen mode ===== */
+        .main-image-container.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            border-radius: 0;
+            padding: 20px;
+            background: #1a1a2e;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .main-image-container.fullscreen .image-viewer-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+        }
+        .main-image-container.fullscreen .image-viewer-area img {
+            max-height: 65vh;
+            max-width: 90vw;
+            object-fit: contain;
+        }
+        .main-image-container.fullscreen .nav-arrows {
+            background: rgba(0,0,0,0.6);
+            padding: 12px 30px;
+            border-radius: 50px;
+            margin-top: 15px;
+            width: auto;
+            min-width: 300px;
+        }
+        .main-image-container.fullscreen .nav-arrows button {
+            color: white;
+            border-color: rgba(255,255,255,0.4);
+        }
+        .main-image-container.fullscreen .nav-arrows button:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .main-image-container.fullscreen .nav-arrows .counter {
+            color: white;
+            font-size: 1.1rem;
+        }
+        /* Centre controls (search & go‑to‑index) in full‑screen */
+        .main-image-container.fullscreen .centre-controls {
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            width: 80%;
+            max-width: 700px;
+        }
+        .main-image-container.fullscreen .centre-controls .input-group {
+            flex: 1 1 200px;
+        }
+        .main-image-container.fullscreen .centre-controls label {
+            color: white;
+            margin-right: 5px;
+        }
+        .main-image-container.fullscreen .centre-controls input {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .main-image-container.fullscreen .centre-controls input::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+        .main-image-container.fullscreen .centre-controls .btn {
+            border-color: rgba(255,255,255,0.4);
+            color: white;
+        }
+        .main-image-container.fullscreen .centre-controls .btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        /* Hide right list placeholder in full‑screen */
+        .main-image-container.fullscreen .right-list-area {
+            display: none !important;
+        }
+
+        /* ===== Full‑screen toggle button ===== */
+        .fullscreen-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .fullscreen-btn:hover {
+            background: rgba(0,0,0,0.9);
+        }
+        .main-image-container.fullscreen .fullscreen-btn {
+            background: rgba(255,255,255,0.2);
+        }
+        .main-image-container.fullscreen .fullscreen-btn:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* ===== Navigation ===== */
+        .nav-arrows {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            width: 100%;
+        }
+        .nav-arrows button { width: 120px; }
+        .nav-arrows .counter { font-weight: 500; }
+
+        /* ===== Centre controls (normal mode) ===== */
+        .centre-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+            width: 100%;
+        }
+        .centre-controls .input-group {
+            flex: 1 1 200px;
+        }
+        .centre-controls .input-group input {
+            text-align: center;
+        }
+
+        /* ===== Image details ===== */
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .detail-label { font-weight: 600; color: #495057; }
+        .detail-value { color: #212529; }
+
+        /* ===== Label badges ===== */
+        .label-badge {
+            font-size: 0.9rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .label-badge.Normal { background: #28a745; color: white; }
+        .label-badge.Papilledema { background: #dc3545; color: white; }
+        .label-badge.Pseudopapilledema { background: #ffc107; color: black; }
+        .label-badge.Other { background: #6c757d; color: white; }
+
+        .correction-area { margin-top: 20px; padding-top: 15px; border-top: 2px solid #dee2e6; }
+
+        /* ===== Image list ===== */
+        #image-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .list-group-item.active { background-color: #0d6efd; border-color: #0d6efd; }
+
+        .image-thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+            flex-shrink: 0;
+            background: #eee;
+        }
+
+        /* Hide sidebars in full‑screen via body class */
+        body.fullscreen-mode .col-md-3 .sidebar {
+            display: none;
+        }
+        body.fullscreen-mode .col-md-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+        body.fullscreen-mode .container-fluid {
+            max-width: 100%;
+            padding: 0;
+        }
+
+        /* Feedback messages */
+        #search-feedback, #goto-index-feedback {
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <h2 class="text-center mb-3">Papilledema Dataset Viewer & Label Corrector</h2>
+        <div class="row g-3">
+            <!-- Left Sidebar: Image Details & Correction -->
+            <div class="col-md-3">
+                <div class="sidebar" id="details-sidebar">
+                    <h5 class="mb-3">Image Details</h5>
+                    <div id="image-details">
+                        <div class="text-center text-muted py-5">Select an image to view details</div>
+                    </div>
+                    <hr>
+                    <div class="correction-area">
+                        <h6>Correct Label</h6>
+                        <div class="input-group">
+                            <select class="form-select" id="label-select">
+                                <option value="Normal">Normal</option>
+                                <option value="Papilledema">Papilledema</option>
+                                <option value="Pseudopapilledema">Pseudopapilledema</option>
+                                <option value="Other">Other (skip)</option>
+                            </select>
+                            <button class="btn btn-primary" id="save-correction">Save</button>
+                            <button class="btn btn-outline-secondary" id="undo-correction" title="Undo last change">↩ Undo</button>
+                        </div>
+                        <small id="correction-feedback" class="text-muted"></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Main Image & Navigation + Search/Go-to-Index -->
+            <div class="col-md-6">
+                <div class="main-image-container" id="main-container">
+                    <button class="fullscreen-btn" id="fullscreen-toggle" title="Toggle full screen">⛶</button>
+                    <div class="image-viewer-area" id="image-viewer-area">
+                        <div id="image-viewer">
+                            <img id="main-image" src="" alt="No image loaded" style="display:none;">
+                            <div id="no-image-msg" class="text-muted py-5">No image loaded</div>
+                        </div>
+                        <!-- Navigation arrows -->
+                        <div class="nav-arrows">
+                            <button class="btn btn-outline-primary" id="prev-btn">◀ Previous</button>
+                            <span id="image-counter" class="counter">0 / 0</span>
+                            <button class="btn btn-outline-primary" id="next-btn">Next ▶</button>
+                        </div>
+                        <!-- Centre Controls: Search by ID & Go to Index -->
+                        <div class="centre-controls">
+                            <div class="input-group">
+                                <span class="input-group-text" id="search-addon">🔍</span>
+                                <input type="text" class="form-control" id="search-id-input" placeholder="Search ID (e.g. 189)">
+                                <button class="btn btn-primary" id="search-btn">Go</button>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text" id="goto-addon">#</span>
+                                <input type="number" class="form-control" id="goto-index-input" min="1" placeholder="Index">
+                                <button class="btn btn-primary" id="goto-index-btn">Go</button>
+                            </div>
+                        </div>
+                        <div id="search-feedback" class="text-muted text-center"></div>
+                        <div id="goto-index-feedback" class="text-muted text-center"></div>
+                    </div>
+                    <!-- Right list placeholder (hidden in full‑screen) -->
+                    <div class="right-list-area" id="fullscreen-list" style="display:none;"></div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Filter and Thumbnail List only -->
+            <div class="col-md-3">
+                <div class="sidebar" id="filter-sidebar">
+                    <h5 class="mb-3">Filter & Navigate</h5>
+                    <!-- Filter -->
+                    <div class="filter-section">
+                        <label for="label-filter" class="form-label">Filter by Label</label>
+                        <select class="form-select" id="label-filter">
+                            <option value="">All</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Papilledema">Papilledema</option>
+                            <option value="Pseudopapilledema">Pseudopapilledema</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <button class="btn btn-secondary w-100 mt-2" id="apply-filter">Apply Filter</button>
+                        <button class="btn btn-outline-secondary w-100 mt-1" id="reset-filter">Reset</button>
+                    </div>
+                    <hr>
+                    <div id="image-list-container">
+                        <h6>Image List</h6>
+                        <div id="image-list" class="list-group list-group-flush">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allImages = [];
+        let currentIndex = 0;
+        let currentId = null;
+
+        // ======================== Full‑screen toggle ========================
+        const container = document.getElementById('main-container');
+        const fsBtn = document.getElementById('fullscreen-toggle');
+        const body = document.body;
+
+        fsBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                if (container.requestFullscreen) container.requestFullscreen();
+                else if (container.webkitRequestFullscreen) container.webkitRequestFullscreen();
+                else if (container.msRequestFullscreen) container.msRequestFullscreen();
+                container.classList.add('fullscreen');
+                body.classList.add('fullscreen-mode');
+                fsBtn.textContent = '✕';
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+                container.classList.remove('fullscreen');
+                body.classList.remove('fullscreen-mode');
+                fsBtn.textContent = '⛶';
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                container.classList.remove('fullscreen');
+                body.classList.remove('fullscreen-mode');
+                fsBtn.textContent = '⛶';
+            }
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement) {
+                container.classList.remove('fullscreen');
+                body.classList.remove('fullscreen-mode');
+                fsBtn.textContent = '⛶';
+            }
+        });
+        document.addEventListener('msfullscreenchange', () => {
+            if (!document.msFullscreenElement) {
+                container.classList.remove('fullscreen');
+                body.classList.remove('fullscreen-mode');
+                fsBtn.textContent = '⛶';
+            }
+        });
+
+        // ======================== Load images ========================
+        function loadImages(filter = '') {
+            const url = filter ? `/api/images?label=${encodeURIComponent(filter)}` : '/api/images';
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    allImages = data;
+                    if (allImages.length === 0) {
+                        document.getElementById('image-list').innerHTML = '<div class="text-muted">No images found</div>';
+                        document.getElementById('image-counter').innerText = '0 / 0';
+                        document.getElementById('goto-index-input').max = 0;
+                        return;
+                    }
+                    document.getElementById('goto-index-input').max = allImages.length;
+                    const listContainer = document.getElementById('image-list');
+                    listContainer.innerHTML = '';
+                    allImages.forEach((img, idx) => {
+                        const item = document.createElement('a');
+                        item.href = '#';
+                        item.className = 'list-group-item list-group-item-action d-flex align-items-center';
+                        item.dataset.index = idx;
+                        item.innerHTML = `
+                            <img src="/api/image/${encodeURIComponent(img.ID)}/file?w=50&h=50" alt="thumb" class="image-thumb" loading="lazy" onerror="this.style.display='none'">
+                            <span class="ms-2" style="font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:80px;">${img.ID}</span>
+                            <span class="ms-auto badge label-badge ${img.label}">${img.label}</span>
+                        `;
+                        item.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            currentIndex = parseInt(item.dataset.index);
+                            loadImage(currentIndex);
+                        });
+                        listContainer.appendChild(item);
+                    });
+                    if (currentIndex >= allImages.length) currentIndex = 0;
+                    loadImage(currentIndex);
+                })
+                .catch(err => console.error('Error loading images:', err));
+        }
+
+        function loadImage(index) {
+            if (allImages.length === 0 || index < 0 || index >= allImages.length) {
+                document.getElementById('main-image').style.display = 'none';
+                document.getElementById('no-image-msg').style.display = 'block';
+                document.getElementById('image-counter').innerText = '0 / 0';
+                document.getElementById('image-details').innerHTML = '<div class="text-center text-muted py-5">Select an image</div>';
+                document.getElementById('goto-index-input').value = '';
+                return;
+            }
+            const imgData = allImages[index];
+            currentId = imgData.ID;
+            document.getElementById('image-counter').innerText = `${index+1} / ${allImages.length}`;
+            document.getElementById('goto-index-input').value = index+1;   // update the index field
+            const imgEl = document.getElementById('main-image');
+            const noMsg = document.getElementById('no-image-msg');
+            imgEl.style.display = 'block';
+            noMsg.style.display = 'none';
+            imgEl.src = `/api/image/${encodeURIComponent(imgData.ID)}/file`;
+            imgEl.onerror = function() {
+                this.style.display = 'none';
+                noMsg.style.display = 'block';
+                noMsg.innerText = 'Image not found';
+            };
+            fetch(`/api/image/${encodeURIComponent(imgData.ID)}`)
+                .then(res => res.json())
+                .then(detail => {
+                    renderDetails(detail);
+                    document.querySelectorAll('#image-list .list-group-item').forEach((el, idx) => {
+                        el.classList.toggle('active', idx === index);
+                    });
+                    document.getElementById('label-select').value = detail.label || 'Normal';
+                })
+                .catch(err => console.error('Error fetching details:', err));
+        }
+
+        function renderDetails(detail) {
+            const container = document.getElementById('image-details');
+            if (detail.error) {
+                container.innerHTML = `<div class="alert alert-danger">${detail.error}</div>`;
+                return;
+            }
+            container.innerHTML = `
+                <div class="detail-item"><span class="detail-label">ID</span><span class="detail-value">${detail.id}</span></div>
+                <div class="detail-item"><span class="detail-label">Label</span><span class="detail-value"><span class="badge label-badge ${detail.label}">${detail.label}</span></span></div>
+                <div class="detail-item"><span class="detail-label">Dataset</span><span class="detail-value">${detail.dataset}</span></div>
+                <div class="detail-item"><span class="detail-label">Filename</span><span class="detail-value">${detail.filename}</span></div>
+                <div class="detail-item"><span class="detail-label">Resolution</span><span class="detail-value">${detail.width} x ${detail.height}</span></div>
+                <div class="detail-item"><span class="detail-label">Format</span><span class="detail-value">${detail.format}</span></div>
+                <div class="detail-item"><span class="detail-label">Mode</span><span class="detail-value">${detail.mode}</span></div>
+                <div class="detail-item"><span class="detail-label">File Size</span><span class="detail-value">${detail.size}</span></div>
+                <div class="detail-item"><span class="detail-label">Path</span><span class="detail-value" style="font-size:0.8rem;word-break:break-all;">${detail.path}</span></div>
+            `;
+        }
+
+        // ======================== Navigation ========================
+        document.getElementById('prev-btn').addEventListener('click', () => {
+            if (allImages.length === 0) return;
+            currentIndex = (currentIndex - 1 + allImages.length) % allImages.length;
+            loadImage(currentIndex);
+        });
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (allImages.length === 0) return;
+            currentIndex = (currentIndex + 1) % allImages.length;
+            loadImage(currentIndex);
+        });
+
+        // ======================== Filter ========================
+        document.getElementById('apply-filter').addEventListener('click', () => {
+            const filter = document.getElementById('label-filter').value;
+            loadImages(filter);
+        });
+        document.getElementById('reset-filter').addEventListener('click', () => {
+            document.getElementById('label-filter').value = '';
+            loadImages();
+        });
+
+        // ======================== Search by ID (now in centre) ========================
+        document.getElementById('search-btn').addEventListener('click', () => {
+            const searchId = document.getElementById('search-id-input').value.trim();
+            const feedback = document.getElementById('search-feedback');
+            if (!searchId) {
+                feedback.innerText = 'Please enter an ID';
+                feedback.style.color = 'orange';
+                return;
+            }
+            const idx = allImages.findIndex(img => String(img.ID) === searchId);
+            if (idx !== -1) {
+                currentIndex = idx;
+                loadImage(currentIndex);
+                feedback.innerText = ` Found image ${searchId}`;
+                feedback.style.color = 'green';
+                const listItems = document.querySelectorAll('#image-list .list-group-item');
+                if (listItems[idx]) listItems[idx].scrollIntoView({ block: 'nearest' });
+            } else {
+                feedback.innerText = ` Image ID "${searchId}" not found in current view`;
+                feedback.style.color = 'red';
+            }
+            setTimeout(() => { feedback.innerText = ''; }, 3000);
+        });
+        document.getElementById('search-id-input').addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') document.getElementById('search-btn').click();
+        });
+
+        // ======================== Go to Index (now in centre) ========================
+        document.getElementById('goto-index-btn').addEventListener('click', () => {
+            const input = document.getElementById('goto-index-input');
+            const feedback = document.getElementById('goto-index-feedback');
+            let val = parseInt(input.value);
+            if (isNaN(val) || val < 1 || val > allImages.length) {
+                feedback.innerText = `Enter a number between 1 and ${allImages.length}`;
+                feedback.style.color = 'orange';
+                setTimeout(() => { feedback.innerText = ''; }, 3000);
+                return;
+            }
+            currentIndex = val - 1;
+            loadImage(currentIndex);
+            feedback.innerText = ` Jumped to #${val}`;
+            feedback.style.color = 'green';
+            setTimeout(() => { feedback.innerText = ''; }, 2000);
+            // scroll list item into view
+            const listItems = document.querySelectorAll('#image-list .list-group-item');
+            if (listItems[currentIndex]) listItems[currentIndex].scrollIntoView({ block: 'nearest' });
+        });
+        document.getElementById('goto-index-input').addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') document.getElementById('goto-index-btn').click();
+        });
+
+        // ======================== Correction ========================
+        document.getElementById('save-correction').addEventListener('click', () => {
+            if (!currentId) {
+                alert('No image selected');
+                return;
+            }
+            const newLabel = document.getElementById('label-select').value;
+            fetch('/api/update_label', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId, label: newLabel })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('correction-feedback').innerText = ' Label updated!';
+                    const idx = allImages.findIndex(img => img.ID == currentId);
+                    if (idx !== -1) {
+                        allImages[idx].label = newLabel;
+                        const listItems = document.querySelectorAll('#image-list .list-group-item');
+                        if (listItems[idx]) {
+                            const badge = listItems[idx].querySelector('.badge.label-badge');
+                            if (badge) {
+                                badge.className = `badge label-badge ${newLabel}`;
+                                badge.innerText = newLabel;
+                            }
+                        }
+                        if (currentId == allImages[currentIndex]?.ID) {
+                            fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                                .then(res => res.json())
+                                .then(detail => renderDetails(detail));
+                        }
+                    }
+                    setTimeout(() => {
+                        document.getElementById('correction-feedback').innerText = '';
+                    }, 3000);
+                } else {
+                    document.getElementById('correction-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('correction-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        });
+
+        // Undo
+        document.getElementById('undo-correction').addEventListener('click', () => {
+            fetch('/api/undo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('correction-feedback').innerText = '↩ Undone!';
+                    const idx = allImages.findIndex(img => img.ID == data.id);
+                    if (idx !== -1) {
+                        allImages[idx].label = data.old_label;
+                        const listItems = document.querySelectorAll('#image-list .list-group-item');
+                        if (listItems[idx]) {
+                            const badge = listItems[idx].querySelector('.badge.label-badge');
+                            if (badge) {
+                                badge.className = `badge label-badge ${data.old_label}`;
+                                badge.innerText = data.old_label;
+                            }
+                        }
+                        if (currentId == data.id) {
+                            fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                                .then(res => res.json())
+                                .then(detail => renderDetails(detail));
+                        }
+                    }
+                    setTimeout(() => {
+                        document.getElementById('correction-feedback').innerText = '';
+                    }, 3000);
+                } else {
+                    document.getElementById('correction-feedback').innerText = ' ' + (data.error || 'Undo failed');
+                    setTimeout(() => {
+                        document.getElementById('correction-feedback').innerText = '';
+                    }, 3000);
+                }
+            })
+            .catch(err => {
+                document.getElementById('correction-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        });
+
+        // Keyboard shortcuts for navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
+            else if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
+        });
+
+        // Initial load
+        loadImages();
+    </script>
+</body>
+</html>
