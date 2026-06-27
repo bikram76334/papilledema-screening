@@ -2,210 +2,223 @@
 ## Slide link 
 https://docs.google.com/presentation/d/14uNBnfbRJDWaVzxPnVl-8NWWxVUpai-fA_efrPLSkUs/edit?slide=id.p#slide=id.p
 
-# Papilledema Dataset Unified CSV Generator
+# Papilledema Screening – Dataset Viewer & Label Corrector
 
-A Python utility for generating a **single unified CSV file** from multiple public retinal fundus image datasets for **Papilledema, Pseudopapilledema, and Normal optic disc classification**.
-
-The generated CSV provides standardized image paths and labels, making it easier to train deep learning and machine learning models without manually organizing each dataset.
+A lightweight toolkit for **unifying multiple public fundus image datasets**, browsing retinal images, and correcting image labels through an interactive web interface. This project is designed to simplify dataset preparation for deep learning models focused on **Papilledema**, **Pseudopapilledema**, and **Normal Optic Disc** classification.
 
 ---
 
-# Features
+##  Overview
 
-* Combines multiple public fundus image datasets into one CSV
-* Standardized labels across datasets
-* Supports:
+Medical image datasets are often distributed across multiple sources with different folder structures, annotation formats, and label conventions. This project provides two utilities:
+
+* **Dataset Unification** – Merge multiple public fundus datasets into one standardized CSV file.
+* **Interactive Dataset Viewer** – Browse images and correct incorrect labels directly from your browser.
+
+The generated dataset can be used for machine learning, deep learning, and computer vision research involving optic disc diseases.
+
+---
+
+#  Features
+
+##  Unified Dataset Generator (`generate_csv.py`)
+
+* Combines **five public fundus image datasets**
+
+* Standardizes labels into:
 
   * **Normal**
   * **Papilledema**
   * **Pseudopapilledema**
-* Configurable dataset locations using a `.env` file
-* Automatically searches for common image formats
-* Handles multiple CSV encodings
-* Produces a clean CSV ready for PyTorch, TensorFlow, or other ML frameworks
+
+* Uses `.env` configuration (no hardcoded paths)
+
+* Automatically detects multiple CSV encodings
+
+* Generates absolute image paths
+
+* Produces a single CSV compatible with PyTorch, TensorFlow, Keras, and other ML frameworks
 
 ---
 
-# Supported Datasets
+##  Interactive Dataset Viewer (`app.py`)
 
-| Dataset                                                 | Source                  | Labels Used                                |
-| ------------------------------------------------------- | ----------------------- | ------------------------------------------ |
-| ODE Classification Datasets (Internet, RFMiD, RFMiD2.0) | Naing & Aimmanee (2024) | Normal, Papilledema                        |
-| Machine Learning for Pseudopapilledema                  | Kim (2018)              | Normal, Papilledema, Pseudopapilledema     |
-| RFMiD 2.0                                               | Panchal et al. (2023)   | WNL → Normal, ODE/IIH → Papilledema        |
-| Eye Disease Image Dataset                               | Rashid et al. (2024)    | Healthy → Normal, Disc Edema → Papilledema |
-| Akram et al. (2020) *(Optional)*                        | Akram et al.            | Normal, Papilledema                        |
+* Browse fundus images
+* Thumbnail navigation
+* Full-screen image viewer
+* Previous / Next navigation
+* Keyboard shortcut support (← →)
+* Search images by Image ID
+* Jump to any image index
+* Filter images by label
+* Correct image labels
+* Undo the previous label correction
+* Automatically saves corrections to the CSV
+
+---
+<img width="1885" height="902" alt="image" src="https://github.com/user-attachments/assets/0c411f72-7d38-4a55-9347-f11bcc22fe03" />
+
+
+#  Supported Public Datasets
+
+| Dataset                                | Original Labels                        | Unified Labels      |
+| -------------------------------------- | -------------------------------------- | ------------------- |
+| ODE Classification Dataset             | NormalOpticDisc, OpticDiscEdema        | Normal, Papilledema |
+| Machine Learning for Pseudopapilledema | Normal, Papilledema, Pseudopapilledema | Same                |
+| RFMiD 2.0                              | WNL, ODE, IIH                          | Normal, Papilledema |
+| Eye Disease Image Dataset              | Healthy, Disc Edema                    | Normal, Papilledema |
+| Akram et al. (2020) *(Optional)*       | Normal, Papilledema                    | Same                |
 
 ---
 
-# Requirements
+#  Project Structure
 
-* Python 3.7 or newer
+```text
+Papilledema/
+│
+├── app.py
+├── generate_csv.py
+├── requirements.txt
+├── README.md
+├── .env
+├── unified_dataset_labels.csv
+│
+├── templates/
+│   └── index.html
+│
+├── ODE Classification Datasets and Ground truth/
+├── 2.Machine learning for Pseudopapilledema/
+├── 3.RFMiD2_0/
+├── Eye Disease Image Dataset/
+└── 5.Akram_2020/        # Optional
+```
 
-Install dependencies:
+---
+
+#  Installation
+
+## 1. Clone the Repository
+
+```bash
+git clone https://github.com/msrepo/papilledema-screening.git
+
+cd papilledema-screening
+```
+
+---
+
+## 2. Create a Virtual Environment
+
+### Windows
+
+```bash
+python -m venv venv
+
+venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
+python3 -m venv venv
+
+source venv/bin/activate
+```
+
+---
+
+## 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-or
-
-```bash
-pip install pandas python-dotenv
-```
-
 ---
 
-# Project Structure
+#  Configuration
 
-```
-Papilledema/
-│
-├── generate_csv.py
-├── requirements.txt
-├── README.md
-├── .env
-│
-├── ODE Classification Datasets and Ground truth/
-│   ├── Internet/
-│   ├── RFMiD/
-│   └── RFMiD2.0/
-│
-├── 2.Machine learning for Pseudopapilledema/
-│   ├── Normal/
-│   ├── Papilledema/
-│   └── Pseudopapilledema/
-│
-├── 3.RFMiD2_0/
-│   ├── Training_set/
-│   ├── Validation_set/
-│   └── Test_set/
-│
-├── Eye Disease Image Dataset/
-│   ├── Original Dataset/
-│   └── Augmented Dataset/
-│
-└── 5.Akram_2020/
-```
-
----
-
-# Configuration
-
-Create a `.env` file in the project directory.
+Create a `.env` file inside the project root.
 
 ```env
-BASE_DIR=D:\Papiledema
+BASE_DIR=D:\Papilledema
 
 ODE_SUBDIR=ODE Classification Datasets and Ground truth
 PSEUDO_SUBDIR=2.Machine learning for Pseudopapilledema
 RFMID_SUBDIR=3.RFMiD2_0
 EYE_SUBDIR=Eye Disease Image Dataset
 AKRAM_SUBDIR=5.Akram_2020
+
+# Optional Absolute Paths
+# ODE_PATH=C:\Datasets\ODE
+# PSEUDO_PATH=C:\Datasets\Pseudopapilledema
+# RFMID_PATH=C:\Datasets\RFMiD2
+# EYE_PATH=C:\Datasets\EyeDisease
+# AKRAM_PATH=C:\Datasets\Akram2020
 ```
 
-You may also specify absolute paths:
-
-```env
-ODE_PATH=C:\Datasets\ODE
-PSEUDO_PATH=C:\Datasets\Pseudopapilledema
-RFMID_PATH=C:\Datasets\RFMiD2
-EYE_PATH=C:\Datasets\EyeDisease
-AKRAM_PATH=C:\Datasets\Akram2020
-```
-
-Absolute paths take priority over relative paths.
+> **Note:** Absolute paths take precedence over relative paths.
 
 ---
 
-# Installation
+#  Usage
 
-Clone the repository
-
-```bash
-git clone <repository-url>
-cd Papilledema-Dataset-Unified-CSV-Generator
-```
-
-Create a virtual environment
-
-### Windows
-
-```bash
-python -m venv venv
-venv\Scripts\activate
-```
-
-### Linux/macOS
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-# Usage
-
-Run
+## Step 1 — Generate the Unified CSV
 
 ```bash
 python generate_csv.py
 ```
 
-After execution, a file named
+Output:
 
 ```
 unified_dataset_labels.csv
 ```
 
-will be created in the project directory.
-
 ---
 
-# Output CSV Format
+## Step 2 — Launch the Dataset Viewer
 
-| Column                | Description                               |
-| --------------------- | ----------------------------------------- |
-| Original Dataset Name | Source dataset                            |
-| ID                    | Image identifier                          |
-| Filename path         | Relative image path                       |
-| label                 | Normal, Papilledema, or Pseudopapilledema |
+```bash
+python app.py
+```
 
-Example:
+Open your browser:
 
-```csv
-Original Dataset Name,ID,Filename path,label
-ODE_Classification_Internet,img001,ODE_Classification_Internet/NormalOpticDisc_Internet/img001.jpg,Normal
-Machine_Learning_Pseudopapilledema,1,Machine_Learning_Pseudopapilledema/Normal/1.jpg,Normal
-Machine_Learning_Pseudopapilledema,100,Machine_Learning_Pseudopapilledema/Pseudopapilledema/100.jpg,Pseudopapilledema
-RFMiD2.0_Training,1,RFMiD2.0_Training/1.png,Normal
-RFMiD2.0_Validation,30,RFMiD2.0_Validation/30.png,Papilledema
-Eye_Disease_Original,img001,Eye_Disease_Original/Healthy/img001.jpg,Normal
+```
+http://127.0.0.1:5000
 ```
 
 ---
 
-# Label Mapping
+#  Viewer Features
+
+* Browse images using thumbnails
+* Previous / Next buttons
+* Keyboard navigation
+* Search by Image ID
+* Jump to image index
+* Filter by labels
+* Full-screen image mode
+* Edit image labels
+* Undo last label change
+* Automatic CSV saving
+
+---
+
+#  Label Mapping
 
 ## ODE Classification Dataset
 
 | Original Label    | Unified Label |
 | ----------------- | ------------- |
-| Normal Optic Disc | Normal        |
-| Optic Disc Edema  | Papilledema   |
+| NormalOpticDisc_* | Normal        |
+| OpticDiscEdema_*  | Papilledema   |
 
 ---
 
 ## Machine Learning for Pseudopapilledema
 
-| Original Label    | Unified Label     |
+| Original          | Unified           |
 | ----------------- | ----------------- |
 | Normal            | Normal            |
 | Papilledema       | Papilledema       |
@@ -215,117 +228,138 @@ Eye_Disease_Original,img001,Eye_Disease_Original/Healthy/img001.jpg,Normal
 
 ## RFMiD 2.0
 
-| Original Label | Unified Label |
-| -------------- | ------------- |
-| WNL            | Normal        |
-| ODE            | Papilledema   |
-| IIH            | Papilledema   |
-
-All other disease categories are ignored.
+| Original | Unified     |
+| -------- | ----------- |
+| WNL      | Normal      |
+| ODE      | Papilledema |
+| IIH      | Papilledema |
 
 ---
 
-## Eye Disease Dataset
+## Eye Disease Image Dataset
 
-| Original Label | Unified Label |
-| -------------- | ------------- |
-| Healthy        | Normal        |
-| Disc Edema     | Papilledema   |
-
----
-
-# Supported Image Formats
-
-The script automatically detects:
-
-* `.jpg`
-* `.jpeg`
-* `.png`
-* `.bmp`
-* `.tif`
-* `.tiff`
+| Original   | Unified     |
+| ---------- | ----------- |
+| Healthy    | Normal      |
+| Disc Edema | Papilledema |
 
 ---
 
-# Notes
+#  Output CSV Format
 
-* RFMiD 2.0 does not explicitly contain a **Papilledema** label. The script uses **Optic Disc Edema (ODE)** and **Idiopathic Intracranial Hypertension (IIH)** as Papilledema proxies.
+The generated CSV contains information similar to:
 
-* The Eye Disease Image Dataset uses **Disc Edema** as the Papilledema class.
+| Image ID | Image Path                | Label       | Dataset |
+| -------- | ------------------------- | ----------- | ------- |
+| img001   | D:\Papilledema...\001.jpg | Normal      | RFMiD   |
+| img002   | D:\Papilledema...\002.jpg | Papilledema | ODE     |
 
-* The Akram et al. (2020) dataset is optional because Papilledema image IDs must be manually specified before enabling it.
+This format is compatible with:
 
-* Only images belonging to the required classes are included in the generated CSV.
+* TensorFlow
+* PyTorch
+* Keras
+* Scikit-learn
+* Custom data loaders
 
 ---
 
-# Troubleshooting
+#  Notes
+
+* RFMiD 2.0 does **not** explicitly contain a Papilledema label.
+* The **ODE** and **IIH** classes are used as Papilledema proxies.
+* Only images relevant to the three target classes are included.
+* The Akram dataset is optional and requires manually specifying Papilledema image IDs in `generate_csv.py`.
+
+---
+
+#  Troubleshooting
 
 ## UnicodeDecodeError
 
-The script automatically attempts:
+The CSV loader automatically attempts:
 
 * UTF-8
 * Latin-1
 * CP1252
 * ISO-8859-1
 
-If loading still fails, specify the correct encoding manually.
+If loading still fails, verify the file encoding and update the CSV reading logic inside `collect_rfmid()`.
 
 ---
 
-## Dataset Not Found
+## No Images Found
 
 Verify that:
 
-* Dataset paths are correct
-* Folder names match the expected structure
-* The `.env` file points to the correct locations
-
----
-
-## No Images Collected
-
-Check that:
-
+* Dataset folders exist
 * Folder names match exactly
 * Image extensions are supported
-* Label mapping dictionaries match your dataset structure
+
+Supported formats:
+
+* `.jpg`
+* `.jpeg`
+* `.png`
+* `.bmp`
+* `.tiff`
 
 ---
 
-# Contributing
+## Memory Issues
+
+Thumbnail images are generated dynamically (50×50 pixels).
+
+If memory usage remains high:
+
+* Reduce thumbnail size
+* Close unnecessary browser tabs
+* Increase available system memory
+
+---
+
+#  Contributing
 
 Contributions are welcome.
 
-You may:
+Possible improvements include:
 
-* Add support for additional public datasets
-* Improve label mapping
-* Improve path handling
-* Report bugs
-* Submit pull requests
+* Support for additional public datasets
+* Improved UI/UX
+* Faster thumbnail loading
+* Better filtering and searching
+* Bug fixes
+* Performance optimization
 
----
-
-# References
-
-Naing, S. L., & Aimmanee, P. (2024). *Automated optic disk segmentation for optic disk edema classification using factorized gradient vector flow*. Scientific Reports, 14, 371.
-
-Kim, U. (2018). *Machine Learning for Pseudopapilledema*. Open Science Framework.
-
-Panchal, S., et al. (2023). *Retinal Fundus Multi-Disease Image Dataset (RFMiD 2.0)*. Data, 8(2), 29.
-
-Rashid, M. R., et al. (2024). *Eye Disease Image Dataset*. Mendeley Data.
-
-Akram, M. U., et al. (2020). *Data on fundus images for vessels segmentation, detection of hypertensive retinopathy, diabetic retinopathy and papilledema*. Data in Brief, 29, 105282.
+Please feel free to fork the repository and submit a Pull Request.
 
 ---
 
-# License
+#  References
 
-This repository contains only the dataset indexing script and the generated CSV file.
+1. Naing, S. L., & Aimmanee, P. (2024). *Automated optic disk segmentation for optic disk edema classification using factorized gradient vector flow*. Scientific Reports.
 
-The original image datasets remain the property of their respective authors and are distributed under their original licenses.
+2. Kim, U. (2018). *Machine Learning for Pseudopapilledema*. Open Science Framework.
 
-Please review each dataset's license before downloading, redistributing, or using the images for research or commercial purposes.
+3. Panchal, S., et al. (2023). *Retinal Fundus Multi-Disease Image Dataset (RFMiD 2.0)*.
+
+4. Rashid, M. R., et al. (2024). *Eye Disease Image Dataset*. Mendeley Data.
+
+5. Akram, M. U., et al. (2020). *Data on fundus images for vessels segmentation, detection of hypertensive retinopathy, diabetic retinopathy and papilledema*. Data in Brief.
+
+---
+
+#  License
+
+This repository contains only:
+
+* Dataset indexing scripts
+* Dataset viewer
+* Label correction utilities
+
+The original fundus image datasets remain the property of their respective authors and are distributed under their own licenses.
+
+Please review each dataset's license before downloading or using the images.
+
+---
+
