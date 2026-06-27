@@ -31,7 +31,7 @@ def load_data():
         required = ['ID', 'Filename path', 'label']
         for col in required:
             if col not in df.columns:
-                print(f"❌ Missing column: {col}")
+                print(f" Missing column: {col}")
                 df = pd.DataFrame(columns=['Original Dataset Name', 'ID', 'Filename path', 'label'])
                 break
     else:
