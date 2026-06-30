@@ -81,7 +81,7 @@ def collect_rfmid():
             print(f"    CSV not found: {csv_path}")
             continue
 
-        # Try encoding with BOM support first
+        #Try encoding with BOM support first
         df = None
         for enc in ['utf-8-sig', 'utf-8', 'latin-1', 'cp1252', 'iso-8859-1']:
             try:
@@ -94,11 +94,11 @@ def collect_rfmid():
             print(f"    Could not read CSV: {csv_path}")
             continue
 
-        # Debug: print column names and first few rows
+        #Debug: print column names and first few rows
         print(f"    Columns: {df.columns.tolist()}")
         print(f"    First 3 rows:\n{df.head(3).to_string()}")
 
-        # Clean column names (strip spaces and BOM)
+        #cleaning column nqames
         df.columns = df.columns.str.strip()
         print(f"   After stripping: {df.columns.tolist()}")
 
@@ -107,7 +107,7 @@ def collect_rfmid():
             print(f"    Missing required columns. Available: {df.columns.tolist()}")
             continue
 
-        # Convert to numeric
+        #convert to numeric
         for col in ['WNL', 'ODE', 'IIH']:
             df[col] = pd.to_numeric(df[col], errors='coerce').fillna(0).astype(int)
 
@@ -151,9 +151,7 @@ def collect_rfmid():
 
     return data
 
-# ============================================================
-# 4. Eye Disease Image Dataset (was missing!)
-# ============================================================
+#4
 def collect_eye():
     data = []
     base = Path(BASE_DIR) / FOLDERS["EYE"]
@@ -180,9 +178,7 @@ def collect_eye():
                 })
     return data
 
-# ============================================================
-# 5. Akram dataset (optional)
-# ============================================================
+#5 since we dont have proper ground truth file 
 # def collect_akram():
 #     data = []
 #     papilledema_ids = ["image_001", "image_002", "image_003", "image_004"]
@@ -201,9 +197,7 @@ def collect_eye():
 #         })
 #     return data
 
-# ============================================================
-# MAIN
-# ============================================================
+#main 
 def main():
     all_data = []
     print("="*70)
@@ -227,7 +221,7 @@ def main():
     all_data.extend(collect_eye())
     print(f"   Collected: {len(collect_eye())} images")
 
-    # Uncomment to include Akram
+   # aram available
     # print("\n Akram 2020...")
     # all_data.extend(collect_akram())
     # print(f"   Collected: {len(collect_akram())} images")

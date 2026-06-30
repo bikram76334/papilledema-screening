@@ -16,16 +16,15 @@ load_dotenv()
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
-# ========== CSV PATH ==========
+#csv path 
 DEFAULT_CSV = Path(__file__).parent / "data" / "unified_dataset_labels.csv"
 CSV_PATH = Path(os.getenv("CSV_PATH", str(DEFAULT_CSV)))
 print(f"Looking for CSV at: {CSV_PATH}")
 
-# ========== IMAGE BASE DIRECTORY ==========
+#base image directory 
 BASE_DIR = Path(__file__).parent
 IMAGE_BASE_DIR = Path(os.getenv("IMAGE_BASE_DIR", str(BASE_DIR)))
 print(f"Image base directory: {IMAGE_BASE_DIR}")
-# ==========================================
 
 df = None
 undo_label_history = []
@@ -69,7 +68,7 @@ def save_data():
 load_data()
 
 
-# ========== CROP & ASPECT RATIO ==========
+#croping /Aspect ratio chceking 
 def analyze_cropping_pil(file_path, black_threshold=15, margin_threshold=0.05):
     try:
         img = Image.open(file_path).convert('L')
@@ -113,7 +112,7 @@ def analyze_aspect_ratio(width, height):
     return {"ratio": ratio, "status": status}
 
 
-# ========== ROUTES ==========
+#routes
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -240,7 +239,7 @@ def serve_image(image_id):
         return jsonify({'error': str(e)}), 500
 
 
-# ========== LABEL CORRECTION ==========
+#label correction
 @app.route('/api/update_label', methods=['POST'])
 def update_label():
     global undo_label_history
@@ -281,7 +280,7 @@ def undo_label():
     return jsonify({'success': True, 'id': image_id, 'old_label': old_label})
 
 
-# ========== CENTRE MARKING ==========
+#centre or macular
 @app.route('/api/update_centre', methods=['POST'])
 def update_centre():
     global undo_centre_history
@@ -338,7 +337,7 @@ def undo_centre():
     return jsonify({'success': True, 'id': image_id, 'old_centre': old_centre})
 
 
-# ========== CORRELATED IMAGE (using correlation_group column) ==========
+#related image
 @app.route('/api/update_group', methods=['POST'])
 def update_group():
     global undo_group_history
