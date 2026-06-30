@@ -6,11 +6,9 @@
     <title>Papilledema Viewer & Label Corrector</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        /* ===== General ===== */
+        /* all CSS exactly as before – no changes needed */
         body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .container-fluid { padding-top: 20px; }
-
-        /* ===== Sidebars ===== */
         .sidebar {
             background: white;
             border-radius: 12px;
@@ -19,8 +17,6 @@
             height: calc(100vh - 100px);
             overflow-y: auto;
         }
-
-        /* ===== Main image container ===== */
         .main-image-container {
             background: white;
             border-radius: 12px;
@@ -40,16 +36,10 @@
             object-fit: contain;
             border-radius: 8px;
         }
-
-        /* ===== Full‑screen mode ===== */
         .main-image-container.fullscreen {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            width: 100vw;
-            height: 100vh;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100vw; height: 100vh;
             z-index: 9999;
             border-radius: 0;
             padding: 20px;
@@ -91,7 +81,6 @@
             color: white;
             font-size: 1.1rem;
         }
-        /* Centre controls (search & go‑to‑index) in full‑screen */
         .main-image-container.fullscreen .centre-controls {
             background: rgba(0,0,0,0.5);
             padding: 10px 20px;
@@ -126,12 +115,9 @@
         .main-image-container.fullscreen .centre-controls .btn:hover {
             background: rgba(255,255,255,0.2);
         }
-        /* Hide right list placeholder in full‑screen */
         .main-image-container.fullscreen .right-list-area {
             display: none !important;
         }
-
-        /* ===== Full‑screen toggle button ===== */
         .fullscreen-btn {
             position: absolute;
             top: 10px;
@@ -156,8 +142,6 @@
         .main-image-container.fullscreen .fullscreen-btn:hover {
             background: rgba(255,255,255,0.4);
         }
-
-        /* ===== Navigation ===== */
         .nav-arrows {
             display: flex;
             justify-content: space-between;
@@ -167,8 +151,6 @@
         }
         .nav-arrows button { width: 120px; }
         .nav-arrows .counter { font-weight: 500; }
-
-        /* ===== Centre controls (normal mode) ===== */
         .centre-controls {
             display: flex;
             flex-wrap: wrap;
@@ -183,8 +165,6 @@
         .centre-controls .input-group input {
             text-align: center;
         }
-
-        /* ===== Image details ===== */
         .detail-item {
             display: flex;
             justify-content: space-between;
@@ -193,8 +173,6 @@
         }
         .detail-label { font-weight: 600; color: #495057; }
         .detail-value { color: #212529; }
-
-        /* ===== Label badges ===== */
         .label-badge {
             font-size: 0.9rem;
             padding: 4px 12px;
@@ -205,16 +183,20 @@
         .label-badge.Papilledema { background: #dc3545; color: white; }
         .label-badge.Pseudopapilledema { background: #ffc107; color: black; }
         .label-badge.Other { background: #6c757d; color: white; }
-
-        .correction-area { margin-top: 20px; padding-top: 15px; border-top: 2px solid #dee2e6; }
-
-        /* ===== Image list ===== */
+        .badge-crop-yes { background: #28a745; color: white; }
+        .badge-crop-no { background: #ffc107; color: black; }
+        .badge-aspect-normal { background: #17a2b8; color: white; }
+        .badge-aspect-unusual { background: #dc3545; color: white; }
+        .correction-area, .centre-marking-area, .group-marking-area {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #dee2e6;
+        }
         #image-list {
             max-height: 300px;
             overflow-y: auto;
         }
         .list-group-item.active { background-color: #0d6efd; border-color: #0d6efd; }
-
         .image-thumb {
             width: 50px;
             height: 50px;
@@ -223,21 +205,9 @@
             flex-shrink: 0;
             background: #eee;
         }
-
-        /* Hide sidebars in full‑screen via body class */
-        body.fullscreen-mode .col-md-3 .sidebar {
-            display: none;
-        }
-        body.fullscreen-mode .col-md-6 {
-            flex: 0 0 100%;
-            max-width: 100%;
-        }
-        body.fullscreen-mode .container-fluid {
-            max-width: 100%;
-            padding: 0;
-        }
-
-        /* Feedback messages */
+        body.fullscreen-mode .col-md-3 .sidebar { display: none; }
+        body.fullscreen-mode .col-md-6 { flex: 0 0 100%; max-width: 100%; }
+        body.fullscreen-mode .container-fluid { max-width: 100%; padding: 0; }
         #search-feedback, #goto-index-feedback {
             font-size: 0.85rem;
             display: block;
@@ -249,7 +219,7 @@
     <div class="container-fluid">
         <h2 class="text-center mb-3">Papilledema Dataset Viewer & Label Corrector</h2>
         <div class="row g-3">
-            <!-- Left Sidebar: Image Details & Correction -->
+            <!-- Left Sidebar -->
             <div class="col-md-3">
                 <div class="sidebar" id="details-sidebar">
                     <h5 class="mb-3">Image Details</h5>
@@ -257,6 +227,8 @@
                         <div class="text-center text-muted py-5">Select an image to view details</div>
                     </div>
                     <hr>
+
+                    <!-- Label Correction -->
                     <div class="correction-area">
                         <h6>Correct Label</h6>
                         <div class="input-group">
@@ -264,17 +236,41 @@
                                 <option value="Normal">Normal</option>
                                 <option value="Papilledema">Papilledema</option>
                                 <option value="Pseudopapilledema">Pseudopapilledema</option>
-                                <option value="Other">Other (skip)</option>
+                                <option value="Other">Other</option>
                             </select>
                             <button class="btn btn-primary" id="save-correction">Save</button>
-                            <button class="btn btn-outline-secondary" id="undo-correction" title="Undo last change">↩ Undo</button>
+                            <button class="btn btn-outline-secondary" id="undo-label">↩ Undo Label</button>
                         </div>
                         <small id="correction-feedback" class="text-muted"></small>
+                    </div>
+
+                    <!-- Centre Marking -->
+                    <div class="centre-marking-area">
+                        <h6>Mark Centre</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-outline-success" id="mark-optic" disabled>Optic</button>
+                            <button class="btn btn-sm btn-outline-primary" id="mark-macular" disabled>Macular</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="mark-other" disabled>Other</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="clear-centre" disabled>Clear</button>
+                            <button class="btn btn-sm btn-outline-danger" id="undo-centre" disabled>↩ Undo Centre</button>
+                        </div>
+                        <small id="centre-feedback" class="text-muted"></small>
+                    </div>
+
+                    <!-- Correlated Image (uses correlation_group column) -->
+                    <div class="group-marking-area">
+                        <h6>Correlated Image</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-outline-info" id="set-group" disabled>Set Correlated</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="clear-group" disabled>Clear</button>
+                            <button class="btn btn-sm btn-outline-danger" id="undo-group" disabled>↩ Undo</button>
+                        </div>
+                        <small id="group-feedback" class="text-muted"></small>
                     </div>
                 </div>
             </div>
 
-            <!-- Center: Main Image & Navigation + Search/Go-to-Index -->
+            <!-- Center: Image and navigation -->
             <div class="col-md-6">
                 <div class="main-image-container" id="main-container">
                     <button class="fullscreen-btn" id="fullscreen-toggle" title="Toggle full screen">⛶</button>
@@ -283,17 +279,15 @@
                             <img id="main-image" src="" alt="No image loaded" style="display:none;">
                             <div id="no-image-msg" class="text-muted py-5">No image loaded</div>
                         </div>
-                        <!-- Navigation arrows -->
                         <div class="nav-arrows">
                             <button class="btn btn-outline-primary" id="prev-btn">◀ Previous</button>
                             <span id="image-counter" class="counter">0 / 0</span>
                             <button class="btn btn-outline-primary" id="next-btn">Next ▶</button>
                         </div>
-                        <!-- Centre Controls: Search by ID & Go to Index -->
                         <div class="centre-controls">
                             <div class="input-group">
                                 <span class="input-group-text" id="search-addon">🔍</span>
-                                <input type="text" class="form-control" id="search-id-input" placeholder="Search ID (e.g. 189)">
+                                <input type="text" class="form-control" id="search-id-input" placeholder="Search ID / Patient / Correlated">
                                 <button class="btn btn-primary" id="search-btn">Go</button>
                             </div>
                             <div class="input-group">
@@ -305,16 +299,14 @@
                         <div id="search-feedback" class="text-muted text-center"></div>
                         <div id="goto-index-feedback" class="text-muted text-center"></div>
                     </div>
-                    <!-- Right list placeholder (hidden in full‑screen) -->
                     <div class="right-list-area" id="fullscreen-list" style="display:none;"></div>
                 </div>
             </div>
 
-            <!-- Right Sidebar: Filter and Thumbnail List only -->
+            <!-- Right Sidebar: Filters & list -->
             <div class="col-md-3">
                 <div class="sidebar" id="filter-sidebar">
                     <h5 class="mb-3">Filter & Navigate</h5>
-                    <!-- Filter -->
                     <div class="filter-section">
                         <label for="label-filter" class="form-label">Filter by Label</label>
                         <select class="form-select" id="label-filter">
@@ -324,15 +316,19 @@
                             <option value="Pseudopapilledema">Pseudopapilledema</option>
                             <option value="Other">Other</option>
                         </select>
+
+                        <label for="dataset-filter" class="form-label mt-2">Filter by Dataset</label>
+                        <select class="form-select" id="dataset-filter">
+                            <option value="">All</option>
+                        </select>
+
                         <button class="btn btn-secondary w-100 mt-2" id="apply-filter">Apply Filter</button>
                         <button class="btn btn-outline-secondary w-100 mt-1" id="reset-filter">Reset</button>
                     </div>
                     <hr>
                     <div id="image-list-container">
                         <h6>Image List</h6>
-                        <div id="image-list" class="list-group list-group-flush">
-                            <!-- Populated by JavaScript -->
-                        </div>
+                        <div id="image-list" class="list-group list-group-flush"></div>
                     </div>
                 </div>
             </div>
@@ -390,9 +386,34 @@
             }
         });
 
+        // ======================== Enable/disable buttons ========================
+        function updateButtonsState() {
+            const disabled = !currentId;
+            document.getElementById('mark-optic').disabled = disabled;
+            document.getElementById('mark-macular').disabled = disabled;
+            document.getElementById('mark-other').disabled = disabled;
+            document.getElementById('clear-centre').disabled = disabled;
+            document.getElementById('undo-centre').disabled = disabled;
+            document.getElementById('set-group').disabled = disabled;
+            document.getElementById('clear-group').disabled = disabled;
+            document.getElementById('undo-group').disabled = disabled;
+            if (disabled) {
+                document.getElementById('centre-feedback').innerText = 'Load an image first.';
+                document.getElementById('group-feedback').innerText = 'Load an image first.';
+            } else {
+                document.getElementById('centre-feedback').innerText = '';
+                document.getElementById('group-feedback').innerText = '';
+            }
+        }
+
         // ======================== Load images ========================
-        function loadImages(filter = '') {
-            const url = filter ? `/api/images?label=${encodeURIComponent(filter)}` : '/api/images';
+        function loadImages(labelFilter = '', datasetFilter = '') {
+            let url = '/api/images?';
+            const params = [];
+            if (labelFilter) params.push(`label=${encodeURIComponent(labelFilter)}`);
+            if (datasetFilter) params.push(`dataset=${encodeURIComponent(datasetFilter)}`);
+            url += params.join('&');
+
             fetch(url)
                 .then(res => res.json())
                 .then(data => {
@@ -401,6 +422,8 @@
                         document.getElementById('image-list').innerHTML = '<div class="text-muted">No images found</div>';
                         document.getElementById('image-counter').innerText = '0 / 0';
                         document.getElementById('goto-index-input').max = 0;
+                        currentId = null;
+                        updateButtonsState();
                         return;
                     }
                     document.getElementById('goto-index-input').max = allImages.length;
@@ -436,12 +459,15 @@
                 document.getElementById('image-counter').innerText = '0 / 0';
                 document.getElementById('image-details').innerHTML = '<div class="text-center text-muted py-5">Select an image</div>';
                 document.getElementById('goto-index-input').value = '';
+                currentId = null;
+                updateButtonsState();
                 return;
             }
             const imgData = allImages[index];
             currentId = imgData.ID;
+            updateButtonsState();
             document.getElementById('image-counter').innerText = `${index+1} / ${allImages.length}`;
-            document.getElementById('goto-index-input').value = index+1;   // update the index field
+            document.getElementById('goto-index-input').value = index+1;
             const imgEl = document.getElementById('main-image');
             const noMsg = document.getElementById('no-image-msg');
             imgEl.style.display = 'block';
@@ -460,6 +486,8 @@
                         el.classList.toggle('active', idx === index);
                     });
                     document.getElementById('label-select').value = detail.label || 'Normal';
+                    document.getElementById('centre-feedback').innerText = '';
+                    document.getElementById('group-feedback').innerText = '';
                 })
                 .catch(err => console.error('Error fetching details:', err));
         }
@@ -470,10 +498,49 @@
                 container.innerHTML = `<div class="alert alert-danger">${detail.error}</div>`;
                 return;
             }
+
+            // Crop status
+            let cropBadge = '';
+            if (detail.is_cropped === true) {
+                cropBadge = '<span class="badge badge-crop-yes">Cropped</span>';
+            } else if (detail.is_cropped === false) {
+                cropBadge = '<span class="badge badge-crop-no">Not Cropped</span>';
+            } else {
+                cropBadge = '<span class="badge bg-secondary">Unknown</span>';
+            }
+
+            // Aspect ratio
+            let ratioStatus = detail.aspect_ratio_status || 'Unknown';
+            let ratioBadgeClass = 'badge-aspect-normal';
+            if (ratioStatus === 'Distorted / Unusual') {
+                ratioBadgeClass = 'badge-aspect-unusual';
+            }
+            let ratioDisplay = detail.aspect_ratio ? `${detail.aspect_ratio} : 1` : 'N/A';
+
+            // Centre type
+            let centreDisplay = detail.centre_type ? detail.centre_type : 'None';
+            let centreBadgeClass = 'bg-secondary';
+            if (centreDisplay === 'optic') centreBadgeClass = 'bg-success';
+            else if (centreDisplay === 'macular') centreBadgeClass = 'bg-primary';
+            else if (centreDisplay === 'other') centreBadgeClass = 'bg-warning text-dark';
+
+            // Patient ID
+            let patientDisplay = detail.patient_id || 'N/A';
+
+            // Correlated Image (uses correlation_group)
+            let groupDisplay = detail.correlation_group || 'None';
+            let groupBadgeClass = 'bg-secondary';
+            if (groupDisplay !== 'None') groupBadgeClass = 'bg-info text-dark';
+
             container.innerHTML = `
                 <div class="detail-item"><span class="detail-label">ID</span><span class="detail-value">${detail.id}</span></div>
+                <div class="detail-item"><span class="detail-label">Patient ID</span><span class="detail-value">${patientDisplay}</span></div>
                 <div class="detail-item"><span class="detail-label">Label</span><span class="detail-value"><span class="badge label-badge ${detail.label}">${detail.label}</span></span></div>
                 <div class="detail-item"><span class="detail-label">Dataset</span><span class="detail-value">${detail.dataset}</span></div>
+                <div class="detail-item"><span class="detail-label">Crop Status</span><span class="detail-value">${cropBadge}</span></div>
+                <div class="detail-item"><span class="detail-label">Aspect Ratio</span><span class="detail-value">${ratioDisplay} <span class="badge ${ratioBadgeClass}">${ratioStatus}</span></span></div>
+                <div class="detail-item"><span class="detail-label">Centre</span><span class="detail-value"><span class="badge ${centreBadgeClass}">${centreDisplay}</span></span></div>
+                <div class="detail-item"><span class="detail-label">Correlated Image</span><span class="detail-value"><span class="badge ${groupBadgeClass}">${groupDisplay}</span></span></div>
                 <div class="detail-item"><span class="detail-label">Filename</span><span class="detail-value">${detail.filename}</span></div>
                 <div class="detail-item"><span class="detail-label">Resolution</span><span class="detail-value">${detail.width} x ${detail.height}</span></div>
                 <div class="detail-item"><span class="detail-label">Format</span><span class="detail-value">${detail.format}</span></div>
@@ -495,35 +562,43 @@
             loadImage(currentIndex);
         });
 
-        // ======================== Filter ========================
+        // ======================== Filters ========================
         document.getElementById('apply-filter').addEventListener('click', () => {
-            const filter = document.getElementById('label-filter').value;
-            loadImages(filter);
+            const label = document.getElementById('label-filter').value;
+            const dataset = document.getElementById('dataset-filter').value;
+            loadImages(label, dataset);
         });
         document.getElementById('reset-filter').addEventListener('click', () => {
             document.getElementById('label-filter').value = '';
+            document.getElementById('dataset-filter').value = '';
             loadImages();
         });
 
-        // ======================== Search by ID (now in centre) ========================
+        // ======================== Search (ID / Patient / Correlated) ========================
         document.getElementById('search-btn').addEventListener('click', () => {
-            const searchId = document.getElementById('search-id-input').value.trim();
+            const query = document.getElementById('search-id-input').value.trim();
             const feedback = document.getElementById('search-feedback');
-            if (!searchId) {
-                feedback.innerText = 'Please enter an ID';
+            if (!query) {
+                feedback.innerText = 'Please enter an ID, Patient ID, or Correlated ID';
                 feedback.style.color = 'orange';
                 return;
             }
-            const idx = allImages.findIndex(img => String(img.ID) === searchId);
+            let idx = allImages.findIndex(img => String(img.ID) === query);
+            if (idx === -1) {
+                idx = allImages.findIndex(img => String(img.PatientID || '') === query);
+            }
+            if (idx === -1) {
+                idx = allImages.findIndex(img => String(img.correlation_group || '') === query);
+            }
             if (idx !== -1) {
                 currentIndex = idx;
                 loadImage(currentIndex);
-                feedback.innerText = ` Found image ${searchId}`;
+                feedback.innerText = ` Found image (${allImages[idx].ID}) for query "${query}"`;
                 feedback.style.color = 'green';
                 const listItems = document.querySelectorAll('#image-list .list-group-item');
                 if (listItems[idx]) listItems[idx].scrollIntoView({ block: 'nearest' });
             } else {
-                feedback.innerText = ` Image ID "${searchId}" not found in current view`;
+                feedback.innerText = ` No image found for query "${query}"`;
                 feedback.style.color = 'red';
             }
             setTimeout(() => { feedback.innerText = ''; }, 3000);
@@ -532,7 +607,7 @@
             if (e.key === 'Enter') document.getElementById('search-btn').click();
         });
 
-        // ======================== Go to Index (now in centre) ========================
+        // ======================== Go to Index ========================
         document.getElementById('goto-index-btn').addEventListener('click', () => {
             const input = document.getElementById('goto-index-input');
             const feedback = document.getElementById('goto-index-feedback');
@@ -548,7 +623,6 @@
             feedback.innerText = ` Jumped to #${val}`;
             feedback.style.color = 'green';
             setTimeout(() => { feedback.innerText = ''; }, 2000);
-            // scroll list item into view
             const listItems = document.querySelectorAll('#image-list .list-group-item');
             if (listItems[currentIndex]) listItems[currentIndex].scrollIntoView({ block: 'nearest' });
         });
@@ -556,10 +630,10 @@
             if (e.key === 'Enter') document.getElementById('goto-index-btn').click();
         });
 
-        // ======================== Correction ========================
+        // ======================== Label Correction ========================
         document.getElementById('save-correction').addEventListener('click', () => {
             if (!currentId) {
-                alert('No image selected');
+                document.getElementById('correction-feedback').innerText = 'No image loaded';
                 return;
             }
             const newLabel = document.getElementById('label-select').value;
@@ -602,16 +676,12 @@
             });
         });
 
-        // Undo
-        document.getElementById('undo-correction').addEventListener('click', () => {
-            fetch('/api/undo', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' }
-            })
+        document.getElementById('undo-label').addEventListener('click', () => {
+            fetch('/api/undo_label', { method: 'POST' })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    document.getElementById('correction-feedback').innerText = '↩ Undone!';
+                    document.getElementById('correction-feedback').innerText = '↩ Label undone!';
                     const idx = allImages.findIndex(img => img.ID == data.id);
                     if (idx !== -1) {
                         allImages[idx].label = data.old_label;
@@ -645,14 +715,207 @@
             });
         });
 
-        // Keyboard shortcuts for navigation
+        // ======================== Centre Marking ========================
+        function markCentre(type) {
+            if (!currentId) {
+                document.getElementById('centre-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            fetch('/api/update_centre', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId, centre_type: type })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('centre-feedback').innerText = ` Marked as ${type || 'cleared'}`;
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    setTimeout(() => { document.getElementById('centre-feedback').innerText = ''; }, 2000);
+                } else {
+                    document.getElementById('centre-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('centre-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        document.getElementById('mark-optic').addEventListener('click', () => markCentre('optic'));
+        document.getElementById('mark-macular').addEventListener('click', () => markCentre('macular'));
+        document.getElementById('mark-other').addEventListener('click', () => markCentre('other'));
+        document.getElementById('clear-centre').addEventListener('click', () => markCentre(''));
+
+        document.getElementById('undo-centre').addEventListener('click', () => {
+            if (!currentId) {
+                document.getElementById('centre-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            fetch('/api/undo_centre', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('centre-feedback').innerText = '↩ Centre undone for this image!';
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    setTimeout(() => { document.getElementById('centre-feedback').innerText = ''; }, 2000);
+                } else {
+                    document.getElementById('centre-feedback').innerText = ' ' + (data.error || 'Undo failed');
+                    setTimeout(() => {
+                        document.getElementById('centre-feedback').innerText = '';
+                    }, 3000);
+                }
+            })
+            .catch(err => {
+                document.getElementById('centre-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        });
+
+        // ======================== Correlated Image (using group endpoints) ========================
+        function setGroup() {
+            if (!currentId) {
+                document.getElementById('group-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            const currentDetail = allImages.find(img => img.ID == currentId);
+            const currentGroup = currentDetail ? currentDetail.correlation_group || '' : '';
+            const groupId = prompt('Enter correlated image ID (e.g., patient ID or other image ID):', currentGroup);
+            if (groupId === null) return;
+            const trimmed = groupId.trim();
+            fetch('/api/update_group', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId, group_id: trimmed })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('group-feedback').innerText = ` Correlated image set to "${trimmed || 'cleared'}"`;
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    const idx = allImages.findIndex(img => img.ID == currentId);
+                    if (idx !== -1) {
+                        allImages[idx].correlation_group = trimmed;
+                    }
+                    setTimeout(() => { document.getElementById('group-feedback').innerText = ''; }, 3000);
+                } else {
+                    document.getElementById('group-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('group-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        function clearGroup() {
+            if (!currentId) {
+                document.getElementById('group-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            fetch('/api/update_group', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId, group_id: '' })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('group-feedback').innerText = ' Correlated image cleared!';
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    const idx = allImages.findIndex(img => img.ID == currentId);
+                    if (idx !== -1) {
+                        allImages[idx].correlation_group = '';
+                    }
+                    setTimeout(() => { document.getElementById('group-feedback').innerText = ''; }, 2000);
+                } else {
+                    document.getElementById('group-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('group-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        function undoGroup() {
+            if (!currentId) {
+                document.getElementById('group-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            fetch('/api/undo_group', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('group-feedback').innerText = '↩ Correlated image undone!';
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    const idx = allImages.findIndex(img => img.ID == data.id);
+                    if (idx !== -1) {
+                        allImages[idx].correlation_group = data.old_group;
+                    }
+                    setTimeout(() => { document.getElementById('group-feedback').innerText = ''; }, 2000);
+                } else {
+                    document.getElementById('group-feedback').innerText = ' ' + (data.error || 'Undo failed');
+                    setTimeout(() => {
+                        document.getElementById('group-feedback').innerText = '';
+                    }, 3000);
+                }
+            })
+            .catch(err => {
+                document.getElementById('group-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        document.getElementById('set-group').addEventListener('click', setGroup);
+        document.getElementById('clear-group').addEventListener('click', clearGroup);
+        document.getElementById('undo-group').addEventListener('click', undoGroup);
+
+        // ======================== Keyboard shortcuts ========================
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft') document.getElementById('prev-btn').click();
             else if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
         });
 
-        // Initial load
+        // ======================== Load dataset dropdown ========================
+        function loadDatasetDropdown() {
+            fetch('/api/datasets')
+                .then(res => res.json())
+                .then(datasets => {
+                    const select = document.getElementById('dataset-filter');
+                    select.innerHTML = '<option value="">All</option>';
+                    datasets.forEach(ds => {
+                        const opt = document.createElement('option');
+                        opt.value = ds;
+                        opt.textContent = ds;
+                        select.appendChild(opt);
+                    });
+                })
+                .catch(err => console.error('Error loading datasets:', err));
+        }
+
+        // ======================== Initial load ========================
+        loadDatasetDropdown();
         loadImages();
+        updateButtonsState();
     </script>
 </body>
 </html>

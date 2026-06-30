@@ -78,7 +78,7 @@ def collect_rfmid():
         folder_path = base / folder_name
         csv_path = folder_path / csv_file
         if not csv_path.exists():
-            print(f"   ❌ CSV not found: {csv_path}")
+            print(f"    CSV not found: {csv_path}")
             continue
 
         # Try encoding with BOM support first
@@ -86,25 +86,25 @@ def collect_rfmid():
         for enc in ['utf-8-sig', 'utf-8', 'latin-1', 'cp1252', 'iso-8859-1']:
             try:
                 df = pd.read_csv(csv_path, encoding=enc)
-                print(f"   ✅ Read {csv_file} with encoding: {enc}")
+                print(f"    Read {csv_file} with encoding: {enc}")
                 break
             except UnicodeDecodeError:
                 continue
         if df is None:
-            print(f"   ❌ Could not read CSV: {csv_path}")
+            print(f"    Could not read CSV: {csv_path}")
             continue
 
         # Debug: print column names and first few rows
-        print(f"   📋 Columns: {df.columns.tolist()}")
-        print(f"   📋 First 3 rows:\n{df.head(3).to_string()}")
+        print(f"    Columns: {df.columns.tolist()}")
+        print(f"    First 3 rows:\n{df.head(3).to_string()}")
 
         # Clean column names (strip spaces and BOM)
         df.columns = df.columns.str.strip()
-        print(f"   📋 After stripping: {df.columns.tolist()}")
+        print(f"   After stripping: {df.columns.tolist()}")
 
         # Ensure required columns exist
         if 'WNL' not in df.columns or 'ODE' not in df.columns or 'IIH' not in df.columns:
-            print(f"   ⚠️ Missing required columns. Available: {df.columns.tolist()}")
+            print(f"    Missing required columns. Available: {df.columns.tolist()}")
             continue
 
         # Convert to numeric
@@ -114,7 +114,7 @@ def collect_rfmid():
         wnl_count = (df['WNL'] == 1).sum()
         ode_count = (df['ODE'] == 1).sum()
         iih_count = (df['IIH'] == 1).sum()
-        print(f"   📊 {csv_file}: WNL={wnl_count}, ODE={ode_count}, IIH={iih_count}")
+        print(f"   {csv_file}: WNL={wnl_count}, ODE={ode_count}, IIH={iih_count}")
 
         for _, row in df.iterrows():
             id_val = row['ID']
@@ -146,7 +146,7 @@ def collect_rfmid():
                     break
             if not found:
                 # Optionally log missing images (uncomment to see)
-                # print(f"   ⚠️ Image not found: {image_id}")
+                # print(f"    Image not found: {image_id}")
                 pass
 
     return data
@@ -210,48 +210,48 @@ def main():
     print(" GENERATING UNIFIED CSV FOR ALL 5 DATASETS")
     print("="*70)
 
-    print("\n📁 ODE Classification...")
+    print("\n ODE Classification...")
     all_data.extend(collect_ode())
     print(f"   Collected: {len(collect_ode())} images")
 
-    print("\n📁 Machine Learning Pseudopapilledema...")
+    print("\n Machine Learning Pseudopapilledema...")
     all_data.extend(collect_pseudo())
     print(f"   Collected: {len(collect_pseudo())} images")
 
-    print("\n📁 RFMiD 2.0...")
+    print("\n RFMiD 2.0...")
     rfmid_data = collect_rfmid()
     all_data.extend(rfmid_data)
     print(f"   Collected: {len(rfmid_data)} images")
 
-    print("\n📁 Eye Disease Image Dataset...")
+    print("\n Eye Disease Image Dataset...")
     all_data.extend(collect_eye())
     print(f"   Collected: {len(collect_eye())} images")
 
     # Uncomment to include Akram
-    # print("\n📁 Akram 2020...")
+    # print("\n Akram 2020...")
     # all_data.extend(collect_akram())
     # print(f"   Collected: {len(collect_akram())} images")
 
-    print("\n💾 SAVING UNIFIED CSV...")
+    print("\n SAVING UNIFIED CSV...")
     if all_data:
         df = pd.DataFrame(all_data)
         df = df.sort_values(['Original Dataset Name', 'ID']).reset_index(drop=True)
         output_path = Path(BASE_DIR) / "unified_dataset_labels.csv"
         df.to_csv(output_path, index=False)
-        print(f"✅ CSV saved to: {output_path}")
+        print(f" CSV saved to: {output_path}")
         print(f"   Total images: {len(df)}")
-        print("\n📊 Label Distribution:")
+        print("\n Label Distribution:")
         print(df['label'].value_counts().to_string())
-        print("\n📊 Summary by Dataset:")
+        print("\n Summary by Dataset:")
         summary = df.groupby(['Original Dataset Name', 'label']).size().unstack(fill_value=0)
         print(summary.to_string())
     else:
-        print("❌ No data collected. Check folder names and paths.")
+        print(" No data collected. Check folder names and paths.")
         df = pd.DataFrame(columns=['Original Dataset Name', 'ID', 'Filename path', 'label'])
         output_path = Path(BASE_DIR) / "unified_dataset_labels.csv"
         df.to_csv(output_path, index=False)
-        print(f"⚠️ Empty CSV saved to: {output_path}")
+        print(f" Empty CSV saved to: {output_path}")
 
 if __name__ == "__main__":
     main()
-    print("\n✅ Done!")
+    print("\n Done!")
