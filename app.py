@@ -49,13 +49,8 @@ def load_data():
         required = ['ID', 'Filename path', 'label']
         for col in required:
             if col not in df.columns:
-<<<<<<< HEAD
-                print(f" Missing column: {col}")
-                df = pd.DataFrame(columns=['Original Dataset Name', 'ID', 'Filename path', 'label'])
-=======
                 print(f"Missing column: {col}")
                 df = pd.DataFrame(columns=['Original Dataset Name', 'ID', 'Filename path', 'label', 'centre_type', 'PatientID', 'correlation_group'])
->>>>>>> d213f58 (Add dataset viewer improvements and environment configuration)
                 break
     else:
         print(f"CSV not found at {CSV_PATH}. Please set CSV_PATH environment variable or place your CSV in data/")
