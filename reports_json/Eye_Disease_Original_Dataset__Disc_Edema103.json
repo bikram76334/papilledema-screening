@@ -1,0 +1,42 @@
+{
+  "image_quality": {
+    "field_type": "Standard fundus photograph",
+    "color_rendering": "Good, natural color representation",
+    "illumination": "Evenly illuminated, no significant glare or shadows",
+    "resolution": "Good, allowing for detailed assessment of retinal structures"
+  },
+  "optic_disc": {
+    "margin": "Significantly blurred and elevated, particularly superiorly, inferiorly, and nasally. The temporal margin is also indistinct.",
+    "contour": "Elevated and hyperemic, appearing as a mound-like protrusion into the vitreous.",
+    "elevation": "Clear elevation of the optic disc, causing obscuration of vessels as they cross the disc margin.",
+    "color": "Hyperemic (reddish) appearance, especially centrally.",
+    "cup": "Completely effaced and filled in by edematous tissue; no visible optic cup.",
+    "additional_notes": "No obvious spontaneous venous pulsations are visible in this static image."
+  },
+  "peripapillary_retina": {
+    "nerve_fiber_layer": "Appears thickened, opaque, and edematous, obscuring underlying vessels, particularly in the superior and inferior poles. Prominent striations are visible.",
+    "hemorrhages": "No obvious peripapillary hemorrhages are identified.",
+    "cotton_wool_spots": "A prominent, yellowish-white, fluffy lesion consistent with a cotton wool spot or exudate is present inferior to the optic disc."
+  },
+  "retinal_vasculature": {
+    "branching_pattern": "Overall normal branching pattern.",
+    "vessel_disc_margin": "Vessels are obscured and 'draped' over the elevated disc margins, particularly superiorly and inferiorly. Some vessels appear tortuous.",
+    "venous_changes": "Veins appear engorged and tortuous, especially as they exit the disc.",
+    "arteriolar_changes": "Arterioles appear relatively normal in caliber, with some tortuosity noted."
+  },
+  "macula": {
+    "visualization": "Macula is well visualized.",
+    "findings": "Appears relatively normal, with a visible foveal reflex. No obvious macular edema or exudates are present."
+  },
+  "background_retina": {
+    "tone": "Overall orange-red tone, consistent with a healthy fundus background.",
+    "incidental_findings": "No significant incidental findings in the peripheral retina visible in this field of view.",
+    "drusen": "No widespread drusen are observed. The lesion inferior to the disc is more consistent with a cotton wool spot/exudate."
+  },
+  "overall_impression": {
+    "descriptive_summary": "The fundus image demonstrates significant optic disc edema with blurred and elevated disc margins, complete effacement of the optic cup, and peripapillary nerve fiber layer thickening. Venous engorgement and tortuosity are noted. A prominent yellowish-white lesion (cotton wool spot or exudate) is present inferior to the disc.",
+    "differential_considerations": "Papilledema (due to increased intracranial pressure), optic neuritis, anterior ischemic optic neuropathy, infiltrative optic neuropathy.",
+    "recommended_correlation": "Correlation with clinical history, neurological examination, visual field testing, and neuroimaging (e.g., MRI brain with orbit protocol) is recommended for further evaluation.",
+    "disclaimer": "This is a descriptive educational report based strictly on visual evidence in a single image; it is not a clinical diagnosis"
+  }
+}

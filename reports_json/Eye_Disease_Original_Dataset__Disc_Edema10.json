@@ -1,0 +1,42 @@
+{
+  "image_quality": {
+    "field_type": "Wide-field view encompassing the optic disc, macula, and surrounding retina.",
+    "color_rendering": "Natural color rendering with good saturation.",
+    "illumination": "Even illumination across the visible fundus, slightly brighter at the optic disc.",
+    "resolution": "Good resolution, allowing for clear visualization of retinal vessels and nerve fiber layer details."
+  },
+  "optic_disc": {
+    "margin": "Significantly blurred and indistinct margins, particularly superiorly, inferiorly, and nasally. The temporal margin is also indistinct.",
+    "contour": "Elevated and hyperemic, giving a 'mound-like' appearance, especially superiorly and inferiorly.",
+    "elevation": "Pronounced elevation of the optic disc, causing obscuration of peripapillary vessels as they cross the disc margin.",
+    "color": "Hyperemic, reddish-pink, consistent with congestion.",
+    "cup": "The optic cup is completely obliterated by the edematous tissue.",
+    "additional_notes": "No spontaneous venous pulsations are visible, but this cannot be definitively assessed from a static 2D image."
+  },
+  "peripapillary_retina": {
+    "nerve_fiber_layer": "Thickened and opaque, obscuring underlying retinal vessels, especially in the superior and inferior arcades. Prominent striations are visible.",
+    "hemorrhages": "No peripapillary hemorrhages are clearly visible.",
+    "cotton_wool_spots": "No cotton wool spots are clearly visible in the peripapillary region."
+  },
+  "retinal_vasculature": {
+    "branching_pattern": "Normal branching pattern, but vessels appear tortuous.",
+    "vessel_disc_margin": "Peripapillary vessels, particularly veins, appear engorged and are partially obscured as they cross the edematous disc margin.",
+    "venous_changes": "Retinal veins appear engorged and tortuous.",
+    "arteriolar_changes": "Arterioles appear to have normal caliber; no significant changes noted."
+  },
+  "macula": {
+    "visualization": "The macula is well visualized, located temporally to the optic disc.",
+    "findings": "No obvious macular edema or exudates. The foveal reflex appears present but slightly dulled. Some small, scattered yellowish-white spots are visible in the macula and surrounding retina."
+  },
+  "background_retina": {
+    "tone": "Overall healthy orange-red tone.",
+    "incidental_findings": "Scattered small, yellowish-white spots are present in the mid-periphery and macula.",
+    "drusen": "Small, scattered yellowish-white spots are present, consistent with drusen."
+  },
+  "overall_impression": {
+    "descriptive_summary": "The fundus image demonstrates significant optic disc edema characterized by blurred and elevated disc margins, obliterated optic cup, and prominent peripapillary nerve fiber layer thickening. Retinal veins appear engorged and tortuous. No peripapillary hemorrhages or cotton wool spots are evident. Scattered small yellowish-white spots are noted in the macula and mid-periphery.",
+    "differential_considerations": "The findings are highly suggestive of papilledema. Other considerations for optic disc edema include optic neuritis, anterior ischemic optic neuropathy, and infiltrative optic neuropathy, though the bilateral nature (if this is representative of both eyes) and specific features lean towards papilledema.",
+    "recommended_correlation": "Correlation with clinical history, neurological examination, visual field testing, and intracranial pressure assessment is recommended for further evaluation.",
+    "disclaimer": "This is a descriptive educational report based strictly on visual evidence in a single image; it is not a clinical diagnosis"
+  }
+}

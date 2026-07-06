@@ -1,0 +1,42 @@
+{
+  "image_quality": {
+    "field_type": "Standard fundus photograph",
+    "color_rendering": "Good, natural color representation",
+    "illumination": "Even and adequate",
+    "resolution": "Good, allowing for detailed assessment"
+  },
+  "optic_disc": {
+    "margin": "Blurred and indistinct, particularly superiorly, nasally, and inferiorly. The temporal margin is also less distinct than normal.",
+    "contour": "Elevated, with loss of the normal physiological cup. The disc appears swollen.",
+    "elevation": "Significant elevation of the optic disc, especially superiorly and inferiorly, with obscuration of vessels as they cross the disc margin.",
+    "color": "Hyperemic, with a reddish hue.",
+    "cup": "Significantly effaced or absent, filled in by edematous tissue.",
+    "additional_notes": "A peripapillary halo of edema is present. No obvious Paton's lines are clearly discernible."
+  },
+  "peripapillary_retina": {
+    "nerve_fiber_layer": "Appears thickened and edematous, obscuring underlying retinal vessels. Prominent striations are visible due to the edema.",
+    "hemorrhages": "No peripapillary hemorrhages are clearly visible.",
+    "cotton_wool_spots": "No cotton wool spots are visible."
+  },
+  "retinal_vasculature": {
+    "branching_pattern": "Overall normal branching pattern.",
+    "vessel_disc_margin": "Vessels appear elevated and obscured as they cross the disc margin, particularly superiorly and inferiorly. Some vessels show tortuosity.",
+    "venous_changes": "Retinal veins appear somewhat engorged and tortuous, especially noticeable as they emerge from the optic disc.",
+    "arteriolar_changes": "Arteries appear relatively normal in caliber, with some mild tortuosity noted."
+  },
+  "macula": {
+    "visualization": "Well visualized.",
+    "findings": "Appears unremarkable, with a present foveal reflex. No obvious macular edema or exudates are noted."
+  },
+  "background_retina": {
+    "tone": "Normal orange-red tone.",
+    "incidental_findings": "No significant incidental findings.",
+    "drusen": "No drusen visible."
+  },
+  "overall_impression": {
+    "descriptive_summary": "The fundus image demonstrates significant optic disc edema characterized by blurred and elevated disc margins, particularly superiorly, nasally, and inferiorly. The optic cup is effaced, and the disc appears hyperemic. The peripapillary nerve fiber layer is thickened and edematous, obscuring underlying vessels. Retinal veins show some engorgement and tortuosity. The macula and background retina appear otherwise unremarkable.",
+    "differential_considerations": "The visual findings are highly suggestive of papilledema. Other considerations for disc edema, such as optic neuritis or anterior ischemic optic neuropathy, cannot be excluded based solely on this static image.",
+    "recommended_correlation": "Correlation with clinical history, neurological examination, visual field testing, and further diagnostic imaging (e.g., OCT of the optic nerve head, MRI of the brain and orbits) is recommended for a comprehensive evaluation.",
+    "disclaimer": "This is a descriptive educational report based strictly on visual evidence in a single image; it is not a clinical diagnosis"
+  }
+}

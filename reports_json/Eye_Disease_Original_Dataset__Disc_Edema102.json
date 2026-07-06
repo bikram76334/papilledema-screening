@@ -1,0 +1,42 @@
+{
+  "image_quality": {
+    "field_type": "Wide-field fundus image",
+    "color_rendering": "Good, natural color representation",
+    "illumination": "Adequate, slightly brighter centrally",
+    "resolution": "Good, allowing for detailed assessment of retinal structures"
+  },
+  "optic_disc": {
+    "margin": "Significantly blurred and elevated, particularly superiorly, nasally, and inferiorly. The temporal margin is also blurred but appears slightly less elevated.",
+    "contour": "Elevated and appears 'mound-like', especially superiorly and inferiorly.",
+    "elevation": "Marked elevation of the optic disc is evident, causing obscuration of peripapillary vessels.",
+    "color": "Hyperemic and pinkish, especially centrally.",
+    "cup": "Completely obliterated by the edematous tissue.",
+    "additional_notes": "Radial peripapillary folds are visible, particularly superiorly and inferiorly."
+  },
+  "peripapillary_retina": {
+    "nerve_fiber_layer": "Thickened and opaque, obscuring underlying retinal vessels, consistent with edema. Prominent striations are noted.",
+    "hemorrhages": "No definite peripapillary hemorrhages are clearly visible.",
+    "cotton_wool_spots": "No definite cotton wool spots are clearly visible in the peripapillary region."
+  },
+  "retinal_vasculature": {
+    "branching_pattern": "Normal branching pattern, but vessels appear tortuous.",
+    "vessel_disc_margin": "Vessels are obscured as they cross the disc margin due to the significant disc edema.",
+    "venous_changes": "Retinal veins appear engorged and tortuous.",
+    "arteriolar_changes": "Arterioles appear relatively normal in caliber but also show some tortuosity."
+  },
+  "macula": {
+    "visualization": "The macula is visible, located temporally to the disc.",
+    "findings": "Some scattered yellowish-white lesions, possibly hard exudates or drusen, are visible in the temporal macula, slightly inferior to the fovea. The foveal reflex is not distinctly clear."
+  },
+  "background_retina": {
+    "tone": "Generally healthy orange-red tone.",
+    "incidental_findings": "Scattered yellowish-white lesions are present, particularly in the temporal macula.",
+    "drusen": "Some yellowish-white lesions in the macula could be interpreted as drusen or hard exudates."
+  },
+  "overall_impression": {
+    "descriptive_summary": "The image demonstrates significant optic disc edema characterized by blurred and elevated disc margins, obliterated optic cup, hyperemic disc color, and prominent peripapillary nerve fiber layer edema with radial folds. Retinal veins appear engorged and tortuous. Some yellowish-white lesions are noted in the temporal macula.",
+    "differential_considerations": "The findings are highly suggestive of papilledema. Other considerations for disc edema include optic neuritis, anterior ischemic optic neuropathy, and infiltrative optic neuropathy, though the specific features observed are most consistent with papilledema.",
+    "recommended_correlation": "Correlation with clinical history, visual acuity, visual fields, neurological examination, and intracranial pressure assessment is recommended for a comprehensive evaluation.",
+    "disclaimer": "This is a descriptive educational report based strictly on visual evidence in a single image; it is not a clinical diagnosis"
+  }
+}

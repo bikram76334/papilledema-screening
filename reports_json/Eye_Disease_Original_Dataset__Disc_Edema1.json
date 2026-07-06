@@ -1,0 +1,42 @@
+{
+  "image_quality": {
+    "field_type": "Wide field of view, centered on the optic disc",
+    "color_rendering": "Good, natural color representation",
+    "illumination": "Even and adequate",
+    "resolution": "Good, allowing for detailed assessment"
+  },
+  "optic_disc": {
+    "margin": "Severely blurred and indistinct in all quadrants, particularly superiorly and inferiorly, extending into the peripapillary retina.",
+    "contour": "Elevated and indistinct, appearing swollen.",
+    "elevation": "Significant elevation of the optic disc is evident, indicated by the obscuration of peripapillary vessels as they cross the disc margin.",
+    "color": "Hyperemic, appearing reddish.",
+    "cup": "Completely obliterated by edematous tissue.",
+    "additional_notes": "Radial peripapillary folds are visible, especially nasally and inferiorly. There is a prominent flame-shaped hemorrhage inferior to the disc."
+  },
+  "peripapillary_retina": {
+    "nerve_fiber_layer": "Appears edematous and thickened, obscuring the normal retinal striations and underlying vessels.",
+    "hemorrhages": "A distinct flame-shaped hemorrhage is present inferior to the optic disc.",
+    "cotton_wool_spots": "No definite cotton wool spots are clearly visible."
+  },
+  "retinal_vasculature": {
+    "branching_pattern": "Generally appears normal, but vessels are significantly affected by the disc edema.",
+    "vessel_disc_margin": "Vessels are obscured as they cross the edematous disc margin, particularly veins.",
+    "venous_changes": "Retinal veins appear engorged and tortuous, especially as they emerge from the disc.",
+    "arteriolar_changes": "No obvious arteriolar attenuation or sheathing is observed."
+  },
+  "macula": {
+    "visualization": "Clearly visualized, appears to be within the image field.",
+    "findings": "Appears unremarkable, no obvious macular edema, exudates, or star formation are noted."
+  },
+  "background_retina": {
+    "tone": "Normal reddish-orange tone.",
+    "incidental_findings": "No other significant incidental findings are observed.",
+    "drusen": "No drusen are observed."
+  },
+  "overall_impression": {
+    "descriptive_summary": "The fundus image demonstrates severe optic disc edema characterized by markedly blurred and elevated disc margins, hyperemic disc color, and complete obliteration of the optic cup. There is significant peripapillary nerve fiber layer edema with associated radial folds. A flame-shaped hemorrhage is present inferior to the disc. Retinal veins are engorged and tortuous, and vessels are obscured at the disc margin. These findings are consistent with severe papilledema.",
+    "differential_considerations": "Given the severe disc edema, hemorrhages, and venous changes, the primary consideration is papilledema. Other less likely considerations, without clinical context, could include severe optic neuritis or anterior ischemic optic neuropathy, but the constellation of findings strongly points towards papilledema.",
+    "recommended_correlation": "Correlation with clinical history, neurological examination, visual field testing, and neuroimaging (MRI brain with contrast and MRV) is recommended for a comprehensive evaluation.",
+    "disclaimer": "This is a descriptive educational report based strictly on visual evidence in a single image; it is not a clinical diagnosis"
+  }
+}
