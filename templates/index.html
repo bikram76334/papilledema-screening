@@ -6,7 +6,6 @@
     <title>Papilledema Viewer & Label Corrector</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        /* all CSS exactly as before – no changes needed */
         body { background: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .container-fluid { padding-top: 20px; }
         .sidebar {
@@ -187,7 +186,12 @@
         .badge-crop-no { background: #ffc107; color: black; }
         .badge-aspect-normal { background: #17a2b8; color: white; }
         .badge-aspect-unusual { background: #dc3545; color: white; }
-        .correction-area, .centre-marking-area, .group-marking-area {
+        .badge-laterality-left { background: #0d6efd; color: white; }
+        .badge-laterality-right { background: #fd7e14; color: white; }
+        .badge-laterality-unidentified { background: #6c757d; color: white; }
+        .badge-status-complete { background: #28a745; color: white; }
+        .badge-status-incomplete { background: #dc3545; color: white; }
+        .correction-area, .centre-marking-area, .laterality-area, .patient-area, .status-area {
             margin-top: 20px;
             padding-top: 15px;
             border-top: 2px solid #dee2e6;
@@ -196,14 +200,41 @@
             max-height: 300px;
             overflow-y: auto;
         }
-        .list-group-item.active { background-color: #0d6efd; border-color: #0d6efd; }
-        .image-thumb {
-            width: 50px;
-            height: 50px;
+        .list-group-item {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+        }
+        .list-group-item input[type="checkbox"] {
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .list-group-item .image-thumb {
+            width: 40px;
+            height: 40px;
             object-fit: cover;
             border-radius: 6px;
             flex-shrink: 0;
             background: #eee;
+            margin-right: 8px;
+        }
+        .list-group-item .image-info {
+            flex: 1;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .list-group-item .badge {
+            flex-shrink: 0;
+        }
+        .list-group-item.active {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            color: white;
+        }
+        .list-group-item.active .badge {
+            color: white;
         }
         body.fullscreen-mode .col-md-3 .sidebar { display: none; }
         body.fullscreen-mode .col-md-6 { flex: 0 0 100%; max-width: 100%; }
@@ -212,6 +243,38 @@
             font-size: 0.85rem;
             display: block;
             margin-top: 4px;
+        }
+        .select-all-row {
+            padding: 0.5rem 0.75rem;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .select-all-row input {
+            margin-right: 10px;
+        }
+        .select-all-row label {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .btn-sm {
+            font-size: 0.75rem;
+        }
+        .next-id-badge {
+            font-size: 0.8rem;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 5px;
+        }
+        .btn-danger-outline {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        .btn-danger-outline:hover {
+            background: #dc3545;
+            color: white;
         }
     </style>
 </head>
@@ -248,8 +311,8 @@
                     <div class="centre-marking-area">
                         <h6>Mark Centre</h6>
                         <div class="d-flex flex-wrap gap-2">
-                            <button class="btn btn-sm btn-outline-success" id="mark-optic" disabled>Optic</button>
-                            <button class="btn btn-sm btn-outline-primary" id="mark-macular" disabled>Macular</button>
+                            <button class="btn btn-sm btn-outline-success" id="mark-optic" disabled>Optic Disc Centre</button>
+                            <button class="btn btn-sm btn-outline-primary" id="mark-macular" disabled>Macula Centre</button>
                             <button class="btn btn-sm btn-outline-secondary" id="mark-other" disabled>Other</button>
                             <button class="btn btn-sm btn-outline-secondary" id="clear-centre" disabled>Clear</button>
                             <button class="btn btn-sm btn-outline-danger" id="undo-centre" disabled>↩ Undo Centre</button>
@@ -257,15 +320,50 @@
                         <small id="centre-feedback" class="text-muted"></small>
                     </div>
 
-                    <!-- Correlated Image (uses correlation_group column) -->
-                    <div class="group-marking-area">
-                        <h6>Correlated Image</h6>
+                    <!-- Laterality -->
+                    <div class="laterality-area">
+                        <h6>Laterality</h6>
                         <div class="d-flex flex-wrap gap-2">
-                            <button class="btn btn-sm btn-outline-info" id="set-group" disabled>Set Correlated</button>
-                            <button class="btn btn-sm btn-outline-secondary" id="clear-group" disabled>Clear</button>
-                            <button class="btn btn-sm btn-outline-danger" id="undo-group" disabled>↩ Undo</button>
+                            <button class="btn btn-sm btn-outline-primary" id="mark-left" disabled>Left</button>
+                            <button class="btn btn-sm btn-outline-warning" id="mark-right" disabled>Right</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="mark-unidentified" disabled>Unidentified</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="clear-laterality" disabled>Clear</button>
+                            <button class="btn btn-sm btn-outline-danger" id="undo-laterality" disabled>↩ Undo</button>
                         </div>
-                        <small id="group-feedback" class="text-muted"></small>
+                        <small id="laterality-feedback" class="text-muted"></small>
+                    </div>
+
+                    <!-- Patient ID -->
+                    <div class="patient-area">
+                        <h6>Patient ID</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <input type="text" class="form-control form-control-sm" id="patient-input" placeholder="Enter ID (e.g., 1, 2, ...)" disabled style="flex:1; min-width:100px;">
+                            <button class="btn btn-sm btn-outline-info" id="set-patient" disabled>Set</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="clear-patient" disabled>Clear</button>
+                            <button class="btn btn-sm btn-outline-danger" id="undo-patient" disabled>↩ Undo</button>
+                            <button class="btn btn-sm btn-outline-success" id="next-id-btn" disabled>Next</button>
+                        </div>
+                        <div class="mt-1 d-flex flex-wrap gap-2">
+                            <select class="form-select form-select-sm" id="patient-dropdown" disabled style="flex:1; min-width:100px;">
+                                <option value="">Select existing...</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-primary" id="batch-set-patient" disabled>Apply to Selected</button>
+                            <button class="btn btn-sm btn-danger-outline" id="clear-all-patients" disabled>Clear All IDs</button>
+                        </div>
+                        <small id="patient-feedback" class="text-muted"></small>
+                        <div class="mt-1">
+                            <span class="text-muted small">Next available ID: <span id="next-available-id" class="next-id-badge">—</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="status-area">
+                        <h6>Status</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button class="btn btn-sm btn-outline-success" id="check-status" disabled>Check Status</button>
+                            <button class="btn btn-sm btn-outline-secondary" id="next-unassigned" disabled>⏩ Next Unassigned</button>
+                        </div>
+                        <small id="status-feedback" class="text-muted"></small>
                     </div>
                 </div>
             </div>
@@ -287,7 +385,7 @@
                         <div class="centre-controls">
                             <div class="input-group">
                                 <span class="input-group-text" id="search-addon">🔍</span>
-                                <input type="text" class="form-control" id="search-id-input" placeholder="Search ID / Patient / Correlated">
+                                <input type="text" class="form-control" id="search-id-input" placeholder="Search Patient ID / Image ID">
                                 <button class="btn btn-primary" id="search-btn">Go</button>
                             </div>
                             <div class="input-group">
@@ -314,7 +412,6 @@
                             <option value="Normal">Normal</option>
                             <option value="Papilledema">Papilledema</option>
                             <option value="Pseudopapilledema">Pseudopapilledema</option>
-                            <option value="Other">Other</option>
                         </select>
 
                         <label for="dataset-filter" class="form-label mt-2">Filter by Dataset</label>
@@ -328,7 +425,9 @@
                     <hr>
                     <div id="image-list-container">
                         <h6>Image List</h6>
-                        <div id="image-list" class="list-group list-group-flush"></div>
+                        <div id="image-list" class="list-group list-group-flush">
+                            <!-- Populated by JavaScript -->
+                        </div>
                     </div>
                 </div>
             </div>
@@ -340,6 +439,7 @@
         let allImages = [];
         let currentIndex = 0;
         let currentId = null;
+        let selectedIds = new Set();
 
         // ======================== Full‑screen toggle ========================
         const container = document.getElementById('main-container');
@@ -389,21 +489,140 @@
         // ======================== Enable/disable buttons ========================
         function updateButtonsState() {
             const disabled = !currentId;
-            document.getElementById('mark-optic').disabled = disabled;
-            document.getElementById('mark-macular').disabled = disabled;
-            document.getElementById('mark-other').disabled = disabled;
-            document.getElementById('clear-centre').disabled = disabled;
-            document.getElementById('undo-centre').disabled = disabled;
-            document.getElementById('set-group').disabled = disabled;
-            document.getElementById('clear-group').disabled = disabled;
-            document.getElementById('undo-group').disabled = disabled;
+            const btnIds = ['mark-optic', 'mark-macular', 'mark-other', 'clear-centre', 'undo-centre',
+                            'mark-left', 'mark-right', 'mark-unidentified', 'clear-laterality', 'undo-laterality',
+                            'set-patient', 'clear-patient', 'undo-patient', 'patient-input', 'patient-dropdown',
+                            'batch-set-patient', 'clear-all-patients', 'next-id-btn',
+                            'check-status', 'next-unassigned'];
+            btnIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.disabled = disabled;
+            });
+            const hasSelection = selectedIds.size > 0;
+            document.getElementById('batch-set-patient').disabled = !hasSelection || !currentId;
+            document.getElementById('clear-all-patients').disabled = disabled;
             if (disabled) {
                 document.getElementById('centre-feedback').innerText = 'Load an image first.';
-                document.getElementById('group-feedback').innerText = 'Load an image first.';
+                document.getElementById('laterality-feedback').innerText = 'Load an image first.';
+                document.getElementById('patient-feedback').innerText = 'Load an image first.';
+                document.getElementById('status-feedback').innerText = 'Load an image first.';
             } else {
                 document.getElementById('centre-feedback').innerText = '';
-                document.getElementById('group-feedback').innerText = '';
+                document.getElementById('laterality-feedback').innerText = '';
+                document.getElementById('patient-feedback').innerText = '';
+                document.getElementById('status-feedback').innerText = '';
             }
+            updateNextAvailableId();
+        }
+
+        // ======================== Next available ID (max+1) – ignores non‑integer values ========================
+        function getNextAvailableId() {
+            const existing = allImages.map(img => img.PatientID)
+                .filter(id => id && /^\d+$/.test(String(id).trim())) // only pure digits
+                .map(Number);
+            if (existing.length === 0) return 1;
+            const max = Math.max(...existing);
+            return max + 1;
+        }
+
+        function updateNextAvailableId() {
+            const nextId = getNextAvailableId();
+            document.getElementById('next-available-id').textContent = nextId;
+        }
+
+        // ======================== Load patients dropdown ========================
+        function loadPatientDropdown() {
+            fetch('/api/patients')
+                .then(res => res.json())
+                .then(patients => {
+                    const select = document.getElementById('patient-dropdown');
+                    select.innerHTML = '<option value="">Select existing...</option>';
+                    patients.forEach(pid => {
+                        const opt = document.createElement('option');
+                        opt.value = pid;
+                        opt.textContent = pid;
+                        select.appendChild(opt);
+                    });
+                })
+                .catch(err => console.error('Error loading patients:', err));
+        }
+
+        // ======================== Render image list with checkboxes ========================
+        function renderImageList() {
+            const listContainer = document.getElementById('image-list');
+            if (!allImages || allImages.length === 0) {
+                listContainer.innerHTML = '<div class="text-muted text-center py-3">No images found</div>';
+                return;
+            }
+            let html = `
+                <div class="select-all-row">
+                    <input type="checkbox" id="select-all-checkbox">
+                    <label for="select-all-checkbox">Select All</label>
+                    <span class="ms-auto text-muted small">${allImages.length} images</span>
+                </div>
+            `;
+            allImages.forEach((img, idx) => {
+                const checked = selectedIds.has(img.ID) ? 'checked' : '';
+                html += `
+                    <div class="list-group-item d-flex align-items-center ${currentId === img.ID ? 'active' : ''}" data-index="${idx}">
+                        <input type="checkbox" class="image-select-checkbox" value="${img.ID}" ${checked}>
+                        <img src="/api/image/${encodeURIComponent(img.ID)}/file?w=40&h=40" alt="thumb" class="image-thumb" loading="lazy" onerror="this.style.display='none'">
+                        <span class="image-info">${img.ID}</span>
+                        <span class="badge label-badge ${img.label}">${img.label}</span>
+                    </div>
+                `;
+            });
+            listContainer.innerHTML = html;
+
+            // Event listeners for checkboxes
+            document.querySelectorAll('.image-select-checkbox').forEach(cb => {
+                cb.addEventListener('change', function(e) {
+                    e.stopPropagation();
+                    const id = this.value;
+                    if (this.checked) {
+                        selectedIds.add(id);
+                    } else {
+                        selectedIds.delete(id);
+                    }
+                    updateBatchButtonsState();
+                    const allCbs = document.querySelectorAll('.image-select-checkbox');
+                    const allChecked = allCbs.length > 0 && Array.from(allCbs).every(cb => cb.checked);
+                    document.getElementById('select-all-checkbox').checked = allChecked;
+                });
+            });
+
+            // Select All checkbox
+            document.getElementById('select-all-checkbox').addEventListener('change', function() {
+                const checked = this.checked;
+                document.querySelectorAll('.image-select-checkbox').forEach(cb => {
+                    cb.checked = checked;
+                    if (checked) {
+                        selectedIds.add(cb.value);
+                    } else {
+                        selectedIds.delete(cb.value);
+                    }
+                });
+                updateBatchButtonsState();
+            });
+
+            // Click on list item (except checkbox) to load image
+            document.querySelectorAll('.list-group-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (e.target.tagName === 'INPUT') return;
+                    const idx = parseInt(this.dataset.index);
+                    if (!isNaN(idx) && idx !== currentIndex) {
+                        currentIndex = idx;
+                        loadImage(currentIndex);
+                    }
+                });
+            });
+            updateBatchButtonsState();
+            updateNextAvailableId();
+        }
+
+        function updateBatchButtonsState() {
+            const hasSelection = selectedIds.size > 0;
+            document.getElementById('batch-set-patient').disabled = !hasSelection || !currentId;
         }
 
         // ======================== Load images ========================
@@ -418,6 +637,7 @@
                 .then(res => res.json())
                 .then(data => {
                     allImages = data;
+                    selectedIds.clear();
                     if (allImages.length === 0) {
                         document.getElementById('image-list').innerHTML = '<div class="text-muted">No images found</div>';
                         document.getElementById('image-counter').innerText = '0 / 0';
@@ -427,25 +647,7 @@
                         return;
                     }
                     document.getElementById('goto-index-input').max = allImages.length;
-                    const listContainer = document.getElementById('image-list');
-                    listContainer.innerHTML = '';
-                    allImages.forEach((img, idx) => {
-                        const item = document.createElement('a');
-                        item.href = '#';
-                        item.className = 'list-group-item list-group-item-action d-flex align-items-center';
-                        item.dataset.index = idx;
-                        item.innerHTML = `
-                            <img src="/api/image/${encodeURIComponent(img.ID)}/file?w=50&h=50" alt="thumb" class="image-thumb" loading="lazy" onerror="this.style.display='none'">
-                            <span class="ms-2" style="font-size:0.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:80px;">${img.ID}</span>
-                            <span class="ms-auto badge label-badge ${img.label}">${img.label}</span>
-                        `;
-                        item.addEventListener('click', (e) => {
-                            e.preventDefault();
-                            currentIndex = parseInt(item.dataset.index);
-                            loadImage(currentIndex);
-                        });
-                        listContainer.appendChild(item);
-                    });
+                    renderImageList();
                     if (currentIndex >= allImages.length) currentIndex = 0;
                     loadImage(currentIndex);
                 })
@@ -461,6 +663,7 @@
                 document.getElementById('goto-index-input').value = '';
                 currentId = null;
                 updateButtonsState();
+                renderImageList();
                 return;
             }
             const imgData = allImages[index];
@@ -482,12 +685,13 @@
                 .then(res => res.json())
                 .then(detail => {
                     renderDetails(detail);
-                    document.querySelectorAll('#image-list .list-group-item').forEach((el, idx) => {
-                        el.classList.toggle('active', idx === index);
-                    });
+                    renderImageList(); // re-render to update active state
                     document.getElementById('label-select').value = detail.label || 'Normal';
+                    document.getElementById('patient-input').value = detail.patient_id || '';
                     document.getElementById('centre-feedback').innerText = '';
-                    document.getElementById('group-feedback').innerText = '';
+                    document.getElementById('laterality-feedback').innerText = '';
+                    document.getElementById('patient-feedback').innerText = '';
+                    document.getElementById('status-feedback').innerText = '';
                 })
                 .catch(err => console.error('Error fetching details:', err));
         }
@@ -499,48 +703,43 @@
                 return;
             }
 
-            // Crop status
             let cropBadge = '';
-            if (detail.is_cropped === true) {
-                cropBadge = '<span class="badge badge-crop-yes">Cropped</span>';
-            } else if (detail.is_cropped === false) {
-                cropBadge = '<span class="badge badge-crop-no">Not Cropped</span>';
-            } else {
-                cropBadge = '<span class="badge bg-secondary">Unknown</span>';
-            }
+            if (detail.is_cropped === true) cropBadge = '<span class="badge badge-crop-yes">Cropped</span>';
+            else if (detail.is_cropped === false) cropBadge = '<span class="badge badge-crop-no">Not Cropped</span>';
+            else cropBadge = '<span class="badge bg-secondary">Unknown</span>';
 
-            // Aspect ratio
             let ratioStatus = detail.aspect_ratio_status || 'Unknown';
             let ratioBadgeClass = 'badge-aspect-normal';
-            if (ratioStatus === 'Distorted / Unusual') {
-                ratioBadgeClass = 'badge-aspect-unusual';
-            }
+            if (ratioStatus === 'Distorted / Unusual') ratioBadgeClass = 'badge-aspect-unusual';
             let ratioDisplay = detail.aspect_ratio ? `${detail.aspect_ratio} : 1` : 'N/A';
 
-            // Centre type
-            let centreDisplay = detail.centre_type ? detail.centre_type : 'None';
+            let centreDisplay = detail.centre_type_display || detail.centre_type || 'None';
             let centreBadgeClass = 'bg-secondary';
-            if (centreDisplay === 'optic') centreBadgeClass = 'bg-success';
-            else if (centreDisplay === 'macular') centreBadgeClass = 'bg-primary';
-            else if (centreDisplay === 'other') centreBadgeClass = 'bg-warning text-dark';
+            if (detail.centre_type === 'optic') centreBadgeClass = 'bg-success';
+            else if (detail.centre_type === 'macular') centreBadgeClass = 'bg-primary';
+            else if (detail.centre_type === 'other') centreBadgeClass = 'bg-warning text-dark';
 
-            // Patient ID
             let patientDisplay = detail.patient_id || 'N/A';
 
-            // Correlated Image (uses correlation_group)
-            let groupDisplay = detail.correlation_group || 'None';
-            let groupBadgeClass = 'bg-secondary';
-            if (groupDisplay !== 'None') groupBadgeClass = 'bg-info text-dark';
+            let lateralityDisplay = detail.laterality_display || detail.laterality || 'None';
+            let lateralityBadgeClass = 'bg-secondary';
+            if (detail.laterality === 'left') lateralityBadgeClass = 'badge-laterality-left';
+            else if (detail.laterality === 'right') lateralityBadgeClass = 'badge-laterality-right';
+            else if (detail.laterality === 'unidentified') lateralityBadgeClass = 'badge-laterality-unidentified';
+
+            let statusDisplay = detail.status || 'Incomplete';
+            let statusBadgeClass = statusDisplay === 'Complete' ? 'badge-status-complete' : 'badge-status-incomplete';
 
             container.innerHTML = `
                 <div class="detail-item"><span class="detail-label">ID</span><span class="detail-value">${detail.id}</span></div>
                 <div class="detail-item"><span class="detail-label">Patient ID</span><span class="detail-value">${patientDisplay}</span></div>
                 <div class="detail-item"><span class="detail-label">Label</span><span class="detail-value"><span class="badge label-badge ${detail.label}">${detail.label}</span></span></div>
                 <div class="detail-item"><span class="detail-label">Dataset</span><span class="detail-value">${detail.dataset}</span></div>
+                <div class="detail-item"><span class="detail-label">Laterality</span><span class="detail-value"><span class="badge ${lateralityBadgeClass}">${lateralityDisplay}</span></span></div>
+                <div class="detail-item"><span class="detail-label">Status</span><span class="detail-value"><span class="badge ${statusBadgeClass}">${statusDisplay}</span></span></div>
                 <div class="detail-item"><span class="detail-label">Crop Status</span><span class="detail-value">${cropBadge}</span></div>
                 <div class="detail-item"><span class="detail-label">Aspect Ratio</span><span class="detail-value">${ratioDisplay} <span class="badge ${ratioBadgeClass}">${ratioStatus}</span></span></div>
                 <div class="detail-item"><span class="detail-label">Centre</span><span class="detail-value"><span class="badge ${centreBadgeClass}">${centreDisplay}</span></span></div>
-                <div class="detail-item"><span class="detail-label">Correlated Image</span><span class="detail-value"><span class="badge ${groupBadgeClass}">${groupDisplay}</span></span></div>
                 <div class="detail-item"><span class="detail-label">Filename</span><span class="detail-value">${detail.filename}</span></div>
                 <div class="detail-item"><span class="detail-label">Resolution</span><span class="detail-value">${detail.width} x ${detail.height}</span></div>
                 <div class="detail-item"><span class="detail-label">Format</span><span class="detail-value">${detail.format}</span></div>
@@ -574,21 +773,18 @@
             loadImages();
         });
 
-        // ======================== Search (ID / Patient / Correlated) ========================
+        // ======================== Search ========================
         document.getElementById('search-btn').addEventListener('click', () => {
             const query = document.getElementById('search-id-input').value.trim();
             const feedback = document.getElementById('search-feedback');
             if (!query) {
-                feedback.innerText = 'Please enter an ID, Patient ID, or Correlated ID';
+                feedback.innerText = 'Please enter a Patient ID or Image ID';
                 feedback.style.color = 'orange';
                 return;
             }
-            let idx = allImages.findIndex(img => String(img.ID) === query);
+            let idx = allImages.findIndex(img => String(img.PatientID || '') === query);
             if (idx === -1) {
-                idx = allImages.findIndex(img => String(img.PatientID || '') === query);
-            }
-            if (idx === -1) {
-                idx = allImages.findIndex(img => String(img.correlation_group || '') === query);
+                idx = allImages.findIndex(img => String(img.ID) === query);
             }
             if (idx !== -1) {
                 currentIndex = idx;
@@ -623,11 +819,31 @@
             feedback.innerText = ` Jumped to #${val}`;
             feedback.style.color = 'green';
             setTimeout(() => { feedback.innerText = ''; }, 2000);
-            const listItems = document.querySelectorAll('#image-list .list-group-item');
-            if (listItems[currentIndex]) listItems[currentIndex].scrollIntoView({ block: 'nearest' });
         });
-        document.getElementById('goto-index-input').addEventListener('keyup', (e) => {
-            if (e.key === 'Enter') document.getElementById('goto-index-btn').click();
+
+        // ======================== Next Unassigned ========================
+        document.getElementById('next-unassigned').addEventListener('click', () => {
+            if (allImages.length === 0) return;
+            const start = (currentIndex + 1) % allImages.length;
+            let idx = start;
+            let found = -1;
+            do {
+                const img = allImages[idx];
+                if (!img.PatientID || img.PatientID.trim() === '') {
+                    found = idx;
+                    break;
+                }
+                idx = (idx + 1) % allImages.length;
+            } while (idx !== start);
+            if (found !== -1) {
+                currentIndex = found;
+                loadImage(currentIndex);
+                document.getElementById('status-feedback').innerText = ` Jumped to unassigned image ${allImages[found].ID}`;
+                setTimeout(() => { document.getElementById('status-feedback').innerText = ''; }, 2000);
+            } else {
+                document.getElementById('status-feedback').innerText = '✅ All images already have Patient IDs!';
+                setTimeout(() => { document.getElementById('status-feedback').innerText = ''; }, 3000);
+            }
         });
 
         // ======================== Label Correction ========================
@@ -649,14 +865,7 @@
                     const idx = allImages.findIndex(img => img.ID == currentId);
                     if (idx !== -1) {
                         allImages[idx].label = newLabel;
-                        const listItems = document.querySelectorAll('#image-list .list-group-item');
-                        if (listItems[idx]) {
-                            const badge = listItems[idx].querySelector('.badge.label-badge');
-                            if (badge) {
-                                badge.className = `badge label-badge ${newLabel}`;
-                                badge.innerText = newLabel;
-                            }
-                        }
+                        renderImageList();
                         if (currentId == allImages[currentIndex]?.ID) {
                             fetch(`/api/image/${encodeURIComponent(currentId)}`)
                                 .then(res => res.json())
@@ -685,14 +894,7 @@
                     const idx = allImages.findIndex(img => img.ID == data.id);
                     if (idx !== -1) {
                         allImages[idx].label = data.old_label;
-                        const listItems = document.querySelectorAll('#image-list .list-group-item');
-                        if (listItems[idx]) {
-                            const badge = listItems[idx].querySelector('.badge.label-badge');
-                            if (badge) {
-                                badge.className = `badge label-badge ${data.old_label}`;
-                                badge.innerText = data.old_label;
-                            }
-                        }
+                        renderImageList();
                         if (currentId == data.id) {
                             fetch(`/api/image/${encodeURIComponent(currentId)}`)
                                 .then(res => res.json())
@@ -780,82 +982,46 @@
             });
         });
 
-        // ======================== Correlated Image (using group endpoints) ========================
-        function setGroup() {
+        // ======================== Laterality ========================
+        function markLaterality(type) {
             if (!currentId) {
-                document.getElementById('group-feedback').innerText = 'Please load an image first.';
+                document.getElementById('laterality-feedback').innerText = 'Please load an image first.';
                 return;
             }
-            const currentDetail = allImages.find(img => img.ID == currentId);
-            const currentGroup = currentDetail ? currentDetail.correlation_group || '' : '';
-            const groupId = prompt('Enter correlated image ID (e.g., patient ID or other image ID):', currentGroup);
-            if (groupId === null) return;
-            const trimmed = groupId.trim();
-            fetch('/api/update_group', {
+            fetch('/api/update_laterality', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: currentId, group_id: trimmed })
+                body: JSON.stringify({ id: currentId, laterality: type })
             })
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    document.getElementById('group-feedback').innerText = ` Correlated image set to "${trimmed || 'cleared'}"`;
+                    document.getElementById('laterality-feedback').innerText = ` Marked as ${type || 'cleared'}`;
                     fetch(`/api/image/${encodeURIComponent(currentId)}`)
                         .then(res => res.json())
                         .then(detail => renderDetails(detail));
-                    const idx = allImages.findIndex(img => img.ID == currentId);
-                    if (idx !== -1) {
-                        allImages[idx].correlation_group = trimmed;
-                    }
-                    setTimeout(() => { document.getElementById('group-feedback').innerText = ''; }, 3000);
+                    setTimeout(() => { document.getElementById('laterality-feedback').innerText = ''; }, 2000);
                 } else {
-                    document.getElementById('group-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                    document.getElementById('laterality-feedback').innerText = ' Error: ' + (data.error || 'unknown');
                 }
             })
             .catch(err => {
-                document.getElementById('group-feedback').innerText = ' Network error';
+                document.getElementById('laterality-feedback').innerText = ' Network error';
                 console.error(err);
             });
         }
 
-        function clearGroup() {
-            if (!currentId) {
-                document.getElementById('group-feedback').innerText = 'Please load an image first.';
-                return;
-            }
-            fetch('/api/update_group', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: currentId, group_id: '' })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('group-feedback').innerText = ' Correlated image cleared!';
-                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
-                        .then(res => res.json())
-                        .then(detail => renderDetails(detail));
-                    const idx = allImages.findIndex(img => img.ID == currentId);
-                    if (idx !== -1) {
-                        allImages[idx].correlation_group = '';
-                    }
-                    setTimeout(() => { document.getElementById('group-feedback').innerText = ''; }, 2000);
-                } else {
-                    document.getElementById('group-feedback').innerText = ' Error: ' + (data.error || 'unknown');
-                }
-            })
-            .catch(err => {
-                document.getElementById('group-feedback').innerText = ' Network error';
-                console.error(err);
-            });
-        }
+        document.getElementById('mark-left').addEventListener('click', () => markLaterality('left'));
+        document.getElementById('mark-right').addEventListener('click', () => markLaterality('right'));
+        document.getElementById('mark-unidentified').addEventListener('click', () => markLaterality('unidentified'));
+        document.getElementById('clear-laterality').addEventListener('click', () => markLaterality(''));
 
-        function undoGroup() {
+        document.getElementById('undo-laterality').addEventListener('click', () => {
             if (!currentId) {
-                document.getElementById('group-feedback').innerText = 'Please load an image first.';
+                document.getElementById('laterality-feedback').innerText = 'Please load an image first.';
                 return;
             }
-            fetch('/api/undo_group', {
+            fetch('/api/undo_laterality', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: currentId })
@@ -863,31 +1029,236 @@
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
-                    document.getElementById('group-feedback').innerText = '↩ Correlated image undone!';
+                    document.getElementById('laterality-feedback').innerText = '↩ Laterality undone for this image!';
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    setTimeout(() => { document.getElementById('laterality-feedback').innerText = ''; }, 2000);
+                } else {
+                    document.getElementById('laterality-feedback').innerText = ' ' + (data.error || 'Undo failed');
+                    setTimeout(() => {
+                        document.getElementById('laterality-feedback').innerText = '';
+                    }, 3000);
+                }
+            })
+            .catch(err => {
+                document.getElementById('laterality-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        });
+
+        // ======================== Patient ID – individual ========================
+        function setPatient() {
+            if (!currentId) {
+                document.getElementById('patient-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            const input = document.getElementById('patient-input');
+            const patientId = input.value.trim();
+            fetch('/api/update_patient', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId, patient_id: patientId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('patient-feedback').innerText = ` Patient ID set to "${patientId || 'cleared'}"`;
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    const idx = allImages.findIndex(img => img.ID == currentId);
+                    if (idx !== -1) {
+                        allImages[idx].PatientID = patientId;
+                    }
+                    loadPatientDropdown();
+                    renderImageList();
+                    setTimeout(() => { document.getElementById('patient-feedback').innerText = ''; }, 2000);
+                } else {
+                    document.getElementById('patient-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('patient-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        function clearPatient() {
+            if (!currentId) {
+                document.getElementById('patient-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            document.getElementById('patient-input').value = '';
+            setPatient();
+        }
+
+        function undoPatient() {
+            if (!currentId) {
+                document.getElementById('patient-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            fetch('/api/undo_patient', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('patient-feedback').innerText = '↩ Patient ID undone for this image!';
                     fetch(`/api/image/${encodeURIComponent(currentId)}`)
                         .then(res => res.json())
                         .then(detail => renderDetails(detail));
                     const idx = allImages.findIndex(img => img.ID == data.id);
                     if (idx !== -1) {
-                        allImages[idx].correlation_group = data.old_group;
+                        allImages[idx].PatientID = data.old_patient;
                     }
-                    setTimeout(() => { document.getElementById('group-feedback').innerText = ''; }, 2000);
+                    loadPatientDropdown();
+                    renderImageList();
+                    setTimeout(() => { document.getElementById('patient-feedback').innerText = ''; }, 2000);
                 } else {
-                    document.getElementById('group-feedback').innerText = ' ' + (data.error || 'Undo failed');
+                    document.getElementById('patient-feedback').innerText = ' ' + (data.error || 'Undo failed');
                     setTimeout(() => {
-                        document.getElementById('group-feedback').innerText = '';
+                        document.getElementById('patient-feedback').innerText = '';
                     }, 3000);
                 }
             })
             .catch(err => {
-                document.getElementById('group-feedback').innerText = ' Network error';
+                document.getElementById('patient-feedback').innerText = ' Network error';
                 console.error(err);
             });
         }
 
-        document.getElementById('set-group').addEventListener('click', setGroup);
-        document.getElementById('clear-group').addEventListener('click', clearGroup);
-        document.getElementById('undo-group').addEventListener('click', undoGroup);
+        // ======================== Patient ID – batch set ========================
+        function batchSetPatient() {
+            if (selectedIds.size === 0) {
+                document.getElementById('patient-feedback').innerText = 'No images selected.';
+                return;
+            }
+            const patientId = document.getElementById('patient-input').value.trim();
+            if (!patientId) {
+                document.getElementById('patient-feedback').innerText = 'Please enter a Patient ID first.';
+                return;
+            }
+            const ids = Array.from(selectedIds);
+            let completed = 0;
+            const total = ids.length;
+            document.getElementById('patient-feedback').innerText = `Updating ${total} images...`;
+            ids.forEach(id => {
+                fetch('/api/update_patient', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id, patient_id: patientId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    completed++;
+                    if (data.success) {
+                        const idx = allImages.findIndex(img => img.ID == id);
+                        if (idx !== -1) {
+                            allImages[idx].PatientID = patientId;
+                        }
+                    }
+                    if (completed === total) {
+                        document.getElementById('patient-feedback').innerText = `✅ Batch update complete (${total} images).`;
+                        loadPatientDropdown();
+                        renderImageList();
+                        if (selectedIds.has(currentId)) {
+                            fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                                .then(res => res.json())
+                                .then(detail => renderDetails(detail));
+                        }
+                        setTimeout(() => { document.getElementById('patient-feedback').innerText = ''; }, 3000);
+                    }
+                })
+                .catch(err => {
+                    completed++;
+                    console.error('Error updating', id, err);
+                    if (completed === total) {
+                        document.getElementById('patient-feedback').innerText = `⚠️ Batch update completed with errors.`;
+                    }
+                });
+            });
+        }
+
+        // ======================== Patient ID – fill next ========================
+        function fillNextId() {
+            const nextId = getNextAvailableId();
+            document.getElementById('patient-input').value = nextId;
+            document.getElementById('patient-input').focus();
+        }
+
+        // ======================== Patient ID – clear all ========================
+        function clearAllPatients() {
+            if (!confirm('⚠️ This will remove ALL Patient IDs from EVERY image.\nAre you sure?')) return;
+            fetch('/api/clear_patients', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('patient-feedback').innerText = '✅ All Patient IDs cleared.';
+                    loadImages(
+                        document.getElementById('label-filter').value,
+                        document.getElementById('dataset-filter').value
+                    );
+                    setTimeout(() => { document.getElementById('patient-feedback').innerText = ''; }, 3000);
+                } else {
+                    document.getElementById('patient-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('patient-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        document.getElementById('set-patient').addEventListener('click', setPatient);
+        document.getElementById('clear-patient').addEventListener('click', clearPatient);
+        document.getElementById('undo-patient').addEventListener('click', undoPatient);
+        document.getElementById('batch-set-patient').addEventListener('click', batchSetPatient);
+        document.getElementById('next-id-btn').addEventListener('click', fillNextId);
+        document.getElementById('clear-all-patients').addEventListener('click', clearAllPatients);
+
+        document.getElementById('patient-dropdown').addEventListener('change', function() {
+            const val = this.value;
+            if (val) {
+                document.getElementById('patient-input').value = val;
+            }
+        });
+
+        // ======================== Status ========================
+        function checkStatus() {
+            if (!currentId) {
+                document.getElementById('status-feedback').innerText = 'Please load an image first.';
+                return;
+            }
+            fetch('/api/update_status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('status-feedback').innerText = ` Status: ${data.status}`;
+                    fetch(`/api/image/${encodeURIComponent(currentId)}`)
+                        .then(res => res.json())
+                        .then(detail => renderDetails(detail));
+                    setTimeout(() => { document.getElementById('status-feedback').innerText = ''; }, 3000);
+                } else {
+                    document.getElementById('status-feedback').innerText = ' Error: ' + (data.error || 'unknown');
+                }
+            })
+            .catch(err => {
+                document.getElementById('status-feedback').innerText = ' Network error';
+                console.error(err);
+            });
+        }
+
+        document.getElementById('check-status').addEventListener('click', checkStatus);
 
         // ======================== Keyboard shortcuts ========================
         document.addEventListener('keydown', (e) => {
@@ -895,7 +1266,7 @@
             else if (e.key === 'ArrowRight') document.getElementById('next-btn').click();
         });
 
-        // ======================== Load dataset dropdown ========================
+        // ======================== Load dropdowns ========================
         function loadDatasetDropdown() {
             fetch('/api/datasets')
                 .then(res => res.json())
@@ -914,8 +1285,10 @@
 
         // ======================== Initial load ========================
         loadDatasetDropdown();
+        loadPatientDropdown();
         loadImages();
         updateButtonsState();
+        updateNextAvailableId();
     </script>
 </body>
 </html>

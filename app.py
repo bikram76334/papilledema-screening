@@ -16,46 +16,79 @@ load_dotenv()
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
-#csv path 
+# ========== CSV PATH ==========
 DEFAULT_CSV = Path(__file__).parent / "data" / "unified_dataset_labels.csv"
 CSV_PATH = Path(os.getenv("CSV_PATH", str(DEFAULT_CSV)))
 print(f"Looking for CSV at: {CSV_PATH}")
 
-#base image directory 
+# ========== IMAGE BASE DIRECTORY ==========
 BASE_DIR = Path(__file__).parent
 IMAGE_BASE_DIR = Path(os.getenv("IMAGE_BASE_DIR", str(BASE_DIR)))
 print(f"Image base directory: {IMAGE_BASE_DIR}")
+# ==========================================
+
+# ========== CENTRE TYPE MAPPING ==========
+CENTRE_TYPE_MAP = {
+    'optic': 'Optic Disc Centre',
+    'macular': 'Macula Centre',
+    'other': 'Other',
+}
+REVERSE_CENTRE_MAP = {v: k for k, v in CENTRE_TYPE_MAP.items()}
+# ==========================================
+
+# ========== LATERALITY DISPLAY MAP ==========
+LATERALITY_MAP = {
+    'left': 'Left',
+    'right': 'Right',
+    'unidentified': 'Unidentified',
+}
+# ==========================================
 
 df = None
 undo_label_history = []
 undo_centre_history = {}
-undo_group_history = {}
+undo_laterality_history = {}
+undo_patient_history = {}
 
 
 def load_data():
     global df
-    if CSV_PATH.exists():
-        df = pd.read_csv(CSV_PATH)
-        df['label'] = df['label'].astype(str)
+    columns = ['Original Dataset Name', 'ID', 'Filename path', 'label', 'centre_type', 'PatientID', 'laterality', 'status']
 
-        # Ensure columns – using correlation_group (matches CSV)
-        for col in ['centre_type', 'PatientID', 'correlation_group']:
-            if col not in df.columns:
-                df[col] = ''
-            else:
-                df[col] = df[col].fillna('').astype(str)
+    if CSV_PATH.exists() and CSV_PATH.stat().st_size > 0:
+        try:
+            df = pd.read_csv(CSV_PATH)
+            # Drop correlation_group if it exists
+            if 'correlation_group' in df.columns:
+                df = df.drop(columns=['correlation_group'])
+                print("Removed 'correlation_group' column.")
+            df['label'] = df['label'].astype(str)
+            for col in columns:
+                if col not in df.columns:
+                    df[col] = ''
+                else:
+                    df[col] = df[col].fillna('').astype(str)
 
-        required = ['ID', 'Filename path', 'label']
-        for col in required:
-            if col not in df.columns:
-                print(f"Missing column: {col}")
-                df = pd.DataFrame(columns=['Original Dataset Name', 'ID', 'Filename path', 'label', 'centre_type', 'PatientID', 'correlation_group'])
-                break
+            # ====== FIX: Clean PatientID – remove .0 ======
+            if 'PatientID' in df.columns:
+                df['PatientID'] = df['PatientID'].astype(str)
+                df['PatientID'] = df['PatientID'].str.replace(r'\.0$', '', regex=True)
+
+            print(f"Loaded {len(df)} rows from {CSV_PATH}")
+            return df
+        except Exception as e:
+            print(f"Error reading CSV: {e}")
     else:
-        print(f"CSV not found at {CSV_PATH}. Please set CSV_PATH environment variable or place your CSV in data/")
-        df = pd.DataFrame(columns=['Original Dataset Name', 'ID', 'Filename path', 'label', 'centre_type', 'PatientID', 'correlation_group'])
+        print(f"CSV not found or empty at {CSV_PATH}. Creating new DataFrame.")
 
-    print(f"Loaded {len(df)} rows.")
+    df = pd.DataFrame(columns=columns)
+    df['label'] = df['label'].astype(str)
+    for col in columns:
+        if col not in df.columns:
+            df[col] = ''
+        else:
+            df[col] = df[col].fillna('').astype(str)
+    print(f"Created new DataFrame with {len(df)} rows.")
     return df
 
 
@@ -68,7 +101,44 @@ def save_data():
 load_data()
 
 
-#croping /Aspect ratio chceking 
+def get_centre_display(centre_code):
+    return CENTRE_TYPE_MAP.get(centre_code, centre_code)
+
+
+def get_centre_code(centre_input):
+    if centre_input in REVERSE_CENTRE_MAP:
+        return REVERSE_CENTRE_MAP[centre_input]
+    if centre_input in CENTRE_TYPE_MAP:
+        return centre_input
+    return ''
+
+
+def get_laterality_display(laterality_code):
+    return LATERALITY_MAP.get(laterality_code, laterality_code)
+
+
+def compute_status(row):
+    """Return 'Complete' if all required fields are filled, else 'Incomplete'."""
+    required = ['label', 'centre_type', 'laterality', 'PatientID']
+    for field in required:
+        val = str(row.get(field, '')).strip()
+        if not val:
+            return 'Incomplete'
+    return 'Complete'
+
+
+def update_status_for_image(image_id):
+    """Update status for a single image in the DataFrame."""
+    mask = df['ID'].astype(str) == str(image_id)
+    if mask.any():
+        row = df.loc[mask].iloc[0]
+        status = compute_status(row)
+        df.loc[mask, 'status'] = status
+        return status
+    return None
+
+
+# ========== CROP & ASPECT RATIO ==========
 def analyze_cropping_pil(file_path, black_threshold=15, margin_threshold=0.05):
     try:
         img = Image.open(file_path).convert('L')
@@ -112,7 +182,7 @@ def analyze_aspect_ratio(width, height):
     return {"ratio": ratio, "status": status}
 
 
-#routes
+# ========== ROUTES ==========
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -183,8 +253,18 @@ def get_image_detail(image_id):
     size_str = f"{size_kb} KB" if size_kb < 1024 else f"{size_mb} MB"
 
     centre_type = str(row.get('centre_type', '')).strip()
+    centre_display = get_centre_display(centre_type)
+
     patient_id = str(row.get('PatientID', '')).strip()
-    correlation_group = str(row.get('correlation_group', '')).strip()
+    laterality = str(row.get('laterality', '')).strip()
+    laterality_display = get_laterality_display(laterality)
+
+    # Compute status
+    status = compute_status(row)
+    # Update in DataFrame if changed
+    if row.get('status', '') != status:
+        df.loc[df['ID'].astype(str) == str(image_id), 'status'] = status
+        save_data()
 
     return jsonify({
         'id': row['ID'],
@@ -203,8 +283,11 @@ def get_image_detail(image_id):
         'aspect_ratio': aspect.get('ratio'),
         'aspect_ratio_status': aspect.get('status'),
         'centre_type': centre_type,
+        'centre_type_display': centre_display,
         'patient_id': patient_id,
-        'correlation_group': correlation_group,
+        'laterality': laterality,
+        'laterality_display': laterality_display,
+        'status': status,
     })
 
 
@@ -239,7 +322,7 @@ def serve_image(image_id):
         return jsonify({'error': str(e)}), 500
 
 
-#label correction
+# ========== LABEL CORRECTION ==========
 @app.route('/api/update_label', methods=['POST'])
 def update_label():
     global undo_label_history
@@ -260,6 +343,7 @@ def update_label():
         if len(undo_label_history) > 100:
             undo_label_history.pop(0)
     df.loc[mask, 'label'] = new_label
+    update_status_for_image(image_id)
     save_data()
     return jsonify({'success': True, 'new_label': new_label})
 
@@ -276,17 +360,18 @@ def undo_label():
     if not mask.any():
         return jsonify({'error': 'Image not found'}), 404
     df.loc[mask, 'label'] = old_label
+    update_status_for_image(image_id)
     save_data()
     return jsonify({'success': True, 'id': image_id, 'old_label': old_label})
 
 
-#centre or macular
+# ========== CENTRE MARKING ==========
 @app.route('/api/update_centre', methods=['POST'])
 def update_centre():
     global undo_centre_history
     data = request.json
     image_id = data.get('id')
-    centre_type = data.get('centre_type', '')
+    centre_input = data.get('centre_type', '')
     if image_id is None:
         return jsonify({'error': 'Missing id'}), 400
     if df is None or df.empty:
@@ -301,6 +386,8 @@ def update_centre():
         old_centre = ''
     old_centre = str(old_centre)
 
+    centre_type = get_centre_code(centre_input)
+
     if old_centre != centre_type:
         if image_id not in undo_centre_history:
             undo_centre_history[image_id] = []
@@ -309,6 +396,7 @@ def update_centre():
             undo_centre_history[image_id].pop(0)
 
     df.loc[mask, 'centre_type'] = centre_type
+    update_status_for_image(image_id)
     save_data()
     return jsonify({'success': True, 'new_centre': centre_type})
 
@@ -333,17 +421,18 @@ def undo_centre():
         return jsonify({'error': 'Image not found'}), 404
 
     df.loc[mask, 'centre_type'] = old_centre
+    update_status_for_image(image_id)
     save_data()
     return jsonify({'success': True, 'id': image_id, 'old_centre': old_centre})
 
 
-#related image
-@app.route('/api/update_group', methods=['POST'])
-def update_group():
-    global undo_group_history
+# ========== LATERALITY ==========
+@app.route('/api/update_laterality', methods=['POST'])
+def update_laterality():
+    global undo_laterality_history
     data = request.json
     image_id = data.get('id')
-    group_id = data.get('group_id', '')
+    laterality = data.get('laterality', '')
     if image_id is None:
         return jsonify({'error': 'Missing id'}), 400
     if df is None or df.empty:
@@ -353,45 +442,144 @@ def update_group():
     if not mask.any():
         return jsonify({'error': 'Image ID not found'}), 404
 
-    old_group = df.loc[mask, 'correlation_group'].iloc[0]
-    if pd.isna(old_group):
-        old_group = ''
-    old_group = str(old_group)
+    old_laterality = df.loc[mask, 'laterality'].iloc[0]
+    if pd.isna(old_laterality):
+        old_laterality = ''
+    old_laterality = str(old_laterality)
 
-    if old_group != group_id:
-        if image_id not in undo_group_history:
-            undo_group_history[image_id] = []
-        undo_group_history[image_id].append(old_group)
-        if len(undo_group_history[image_id]) > 100:
-            undo_group_history[image_id].pop(0)
+    if old_laterality != laterality:
+        if image_id not in undo_laterality_history:
+            undo_laterality_history[image_id] = []
+        undo_laterality_history[image_id].append(old_laterality)
+        if len(undo_laterality_history[image_id]) > 100:
+            undo_laterality_history[image_id].pop(0)
 
-    df.loc[mask, 'correlation_group'] = group_id
+    df.loc[mask, 'laterality'] = laterality
+    update_status_for_image(image_id)
     save_data()
-    return jsonify({'success': True, 'new_group': group_id})
+    return jsonify({'success': True, 'new_laterality': laterality})
 
 
-@app.route('/api/undo_group', methods=['POST'])
-def undo_group():
-    global undo_group_history
+@app.route('/api/undo_laterality', methods=['POST'])
+def undo_laterality():
+    global undo_laterality_history
     data = request.json
     image_id = data.get('id')
     if not image_id:
         return jsonify({'error': 'Missing image id'}), 400
 
-    if image_id not in undo_group_history or not undo_group_history[image_id]:
+    if image_id not in undo_laterality_history or not undo_laterality_history[image_id]:
         return jsonify({'error': 'Nothing to undo for this image'}), 400
 
-    old_group = undo_group_history[image_id].pop()
-    if not undo_group_history[image_id]:
-        del undo_group_history[image_id]
+    old_laterality = undo_laterality_history[image_id].pop()
+    if not undo_laterality_history[image_id]:
+        del undo_laterality_history[image_id]
 
     mask = df['ID'].astype(str) == str(image_id)
     if not mask.any():
         return jsonify({'error': 'Image not found'}), 404
 
-    df.loc[mask, 'correlation_group'] = old_group
+    df.loc[mask, 'laterality'] = old_laterality
+    update_status_for_image(image_id)
     save_data()
-    return jsonify({'success': True, 'id': image_id, 'old_group': old_group})
+    return jsonify({'success': True, 'id': image_id, 'old_laterality': old_laterality})
+
+
+# ========== PATIENT ID ==========
+@app.route('/api/update_patient', methods=['POST'])
+def update_patient():
+    global undo_patient_history
+    data = request.json
+    image_id = data.get('id')
+    patient_id = data.get('patient_id', '')
+    if image_id is None:
+        return jsonify({'error': 'Missing id'}), 400
+    if df is None or df.empty:
+        return jsonify({'error': 'No data loaded'}), 404
+
+    mask = df['ID'].astype(str) == str(image_id)
+    if not mask.any():
+        return jsonify({'error': 'Image ID not found'}), 404
+
+    old_patient = df.loc[mask, 'PatientID'].iloc[0]
+    if pd.isna(old_patient):
+        old_patient = ''
+    old_patient = str(old_patient)
+
+    if old_patient != patient_id:
+        if image_id not in undo_patient_history:
+            undo_patient_history[image_id] = []
+        undo_patient_history[image_id].append(old_patient)
+        if len(undo_patient_history[image_id]) > 100:
+            undo_patient_history[image_id].pop(0)
+
+    df.loc[mask, 'PatientID'] = patient_id
+    update_status_for_image(image_id)
+    save_data()
+    return jsonify({'success': True, 'new_patient': patient_id})
+
+
+@app.route('/api/undo_patient', methods=['POST'])
+def undo_patient():
+    global undo_patient_history
+    data = request.json
+    image_id = data.get('id')
+    if not image_id:
+        return jsonify({'error': 'Missing image id'}), 400
+
+    if image_id not in undo_patient_history or not undo_patient_history[image_id]:
+        return jsonify({'error': 'Nothing to undo for this image'}), 400
+
+    old_patient = undo_patient_history[image_id].pop()
+    if not undo_patient_history[image_id]:
+        del undo_patient_history[image_id]
+
+    mask = df['ID'].astype(str) == str(image_id)
+    if not mask.any():
+        return jsonify({'error': 'Image not found'}), 404
+
+    df.loc[mask, 'PatientID'] = old_patient
+    update_status_for_image(image_id)
+    save_data()
+    return jsonify({'success': True, 'id': image_id, 'old_patient': old_patient})
+
+
+# ========== STATUS (manual check) ==========
+@app.route('/api/update_status', methods=['POST'])
+def update_status():
+    data = request.json
+    image_id = data.get('id')
+    if image_id is None:
+        return jsonify({'error': 'Missing id'}), 400
+    if df is None or df.empty:
+        return jsonify({'error': 'No data loaded'}), 404
+
+    status = update_status_for_image(image_id)
+    if status is None:
+        return jsonify({'error': 'Image not found'}), 404
+    save_data()
+    return jsonify({'success': True, 'status': status})
+
+
+# ========== CLEAR ALL PATIENT IDs ==========
+@app.route('/api/clear_patients', methods=['POST'])
+def clear_patients():
+    global undo_patient_history
+    if df is None or df.empty:
+        return jsonify({'error': 'No data loaded'}), 404
+    # Store all old values for undo
+    for idx, row in df.iterrows():
+        old = row.get('PatientID', '')
+        if old and old != '':
+            image_id = row['ID']
+            if image_id not in undo_patient_history:
+                undo_patient_history[image_id] = []
+            undo_patient_history[image_id].append(old)
+    df['PatientID'] = ''
+    for idx, row in df.iterrows():
+        update_status_for_image(row['ID'])
+    save_data()
+    return jsonify({'success': True, 'message': 'All Patient IDs cleared'})
 
 
 if __name__ == '__main__':

@@ -32,8 +32,8 @@ from google.genai import types
 # CONFIG
 MODEL_NAME = "gemini-2.5-flash"
 RETRY_LIMIT = 3
-RETRY_DELAY = 8              # seconds, on failure
-DELAY_BETWEEN_REQUESTS = 4.5  # seconds, pacing to stay under free-tier RPM
+RETRY_DELAY = 8              #seconds, on failure
+DELAY_BETWEEN_REQUESTS = 4.5  #seconds, pacing to stay under free-tier RPM
 
 MEDIA_TYPES = {
     ".jpg": "image/jpeg",
@@ -46,7 +46,7 @@ SYSTEM_PROMPT = """You are a neuro-ophthalmologist with expertise in fundus imag
 interpretation. You are given a fundus image. Describe this fundus image in the
 form of a structured clinical report detailing multiple aspects of the anatomy
 in relationship with suspicion of papilledema. Base your description strictly
-on visual evidence in the image — do not infer clinical history, labs, or prior
+on visual evidence in the image , do not infer clinical history, labs, or prior
 exams. This is a descriptive, educational, non-diagnostic report for a research
 dataset, not a clinical diagnosis for a real patient.
 
@@ -92,7 +92,7 @@ matching EXACTLY this schema (same keys, same nesting):
     "descriptive_summary": "",
     "differential_considerations": "",
     "recommended_correlation": "",
-    "disclaimer": "This is a descriptive educational report based strictly on visual evidence in a single image; it is not a clinical diagnosis"
+    
   }
 }
 
@@ -220,7 +220,7 @@ def main():
             print(f"  FAILED: {image_id} -> {e}")
             failed += 1
 
-        time.sleep(DELAY_BETWEEN_REQUESTS)  # stay under free-tier RPM
+        time.sleep(DELAY_BETWEEN_REQUESTS)  #stay under free-tier RPM
 
     print(f"\nDone. {done} JSON files generated, {skipped} skipped (resume), {failed} failed.")
     print(f"Saved in {json_dir}/")
